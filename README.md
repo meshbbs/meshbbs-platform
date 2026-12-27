@@ -1,0 +1,56 @@
+# The MeshBBS map
+
+How MeshCore networks are doing, on an OpenStreetMap map: which links are in
+use, which repeaters carry the most traffic, and which have gone silent. The
+numbers come from [MicroBBS](https://github.com/meshbbs/meshbbs-micro) boards
+whose owners joined.
+
+It shows no messages, no people and nobody's position. A repeater is where its
+own announcements say it is.
+
+## How it works
+
+- Every hour each board sends what its radio heard, as a few lines of text.
+  [server/report.js](server/report.js) describes them.
+- Boards hear the same packets, so for each hour the board that heard the most
+  counts. A repeater's name and place are what most boards say.
+- **Silent** means for at least twice as long as is usual for that repeater, and
+  for 6 hours or more. Packets passing through count as a sign of life, because
+  repeaters may announce themselves only every 47 hours. Until a repeater has
+  been heard for three days, it takes four days. Hours in which no board was
+  listening don't count.
+- Anyone can ask for an email when a repeater goes silent and when it is back.
+  They have to confirm first, and every email has a link to stop.
+- A new board counts from its third report on. To hide one, set `hidden` to 1 in
+  the `boards` table.
+
+It is a Cloudflare Worker with a D1 database. `server/` is the Worker and
+`public/` the page, with no build step.
+
+## Try it
+
+```sh
+wrangler d1 migrations apply meshbbs-map --local
+wrangler dev --port 8787
+node tools/demo.mjs http://127.0.0.1:8787    # an invented mesh
+node --test 'test/*.test.mjs'
+```
+
+## Put it online
+
+```sh
+wrangler d1 create meshbbs-map               # add the id to wrangler.jsonc
+wrangler d1 migrations apply meshbbs-map --remote
+wrangler deploy
+```
+
+For alerts, set up a domain for Cloudflare Email Sending (it needs the Workers
+Paid plan), then set `ALERTS_FROM` to an address on it and `SITE` to the address
+of the map. Until then the page doesn't offer them.
+
+## License
+
+[AGPL-3.0-or-later](LICENSE). Map data © OpenStreetMap contributors. Leaflet is
+under the [BSD 2-Clause license](public/leaflet/LICENSE.txt), and the font
+Archivo under the [Open Font License](public/font/OFL.txt). An independent
+project, not part of MeshCore.
