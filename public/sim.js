@@ -19,8 +19,11 @@ export function airtime(bytes) {
   return (32 + 12.25 + blocks * 8) * symbol;
 }
 
-const packet = (text) => 10 + Math.ceil((5 + encoder.encode(text).length) / 16) * 16;
+// The board's say who wrote them, which takes 4 bytes more
+const packet = (text, head = 5) => 10 + Math.ceil((head + encoder.encode(text).length) / 16) * 16;
 const RECEIPT = 14;
+const LOGIN = 53;
+const WELCOME = 30;
 
 /** Runs hours of events in an instant, for preparing the demo and testing. */
 export class VirtualClock {
@@ -68,6 +71,7 @@ export class Sim {
   constructor({ module, disk, clock, unix, people, on = () => {} }) {
     Object.assign(this, { module, disk, clock, unix, people, on });
     this.inbox = [];
+    this.members = new Set(); // logged in, which the radio forgets without power
     this.free = 0;
     this.receipts = 0;
     this.air = [];
@@ -91,6 +95,7 @@ export class Sim {
   cut() {
     this.board = null;
     this.inbox = [];
+    this.members.clear();
     this.on("power", false);
   }
 
@@ -113,6 +118,7 @@ export class Sim {
         return this.#tell(new Uint8Array(82).fill(13));
       case 1: {
         const info = new Uint8Array(58).fill(5);
+        info[1] = 3; // a room people log in to
         info.set([...u32(869618), ...u32(BANDWIDTH), SF, 8], 48);
         return this.#tell(info);
       }
@@ -139,16 +145,18 @@ export class Sim {
   #transmit(c) {
     const to = this.people.find((p) => p.key.slice(0, 6).every((b, i) => b === c[7 + i]));
     if (!to) return this.#tell(Uint8Array.of(1, 2));
-    const text = decoder.decode(c.subarray(13));
+    // Somebody's post starts with a part of their key. The rest is the board's
+    const from = c[1] === 2 ? this.people.find((p) => p.key.slice(0, 4).every((b, i) => b === c[13 + i])) : null;
+    const text = decoder.decode(c.subarray(c[1] === 2 ? 17 : 13));
     const receipt = ++this.receipts;
-    const ms = airtime(packet(text));
+    const ms = airtime(packet(text, 9));
     this.#tell(Uint8Array.of(6, 0, ...u32(receipt), ...u32(Math.round(ms + airtime(RECEIPT) + 2500))));
     this.#send({ from: "board", to, what: "message", ms }, () => {
       if (!to.inRange) return;
       const id = `${at32(c, 3)} ${text}`;
       if (!to.seen.has(id)) {
         to.seen.add(id);
-        this.#show(to, { mine: false, text });
+        this.#show(to, { mine: false, from, at: at32(c, 3), text });
       }
       this.#send({ from: to, to: "board", what: "receipt", ms: airtime(RECEIPT) }, () => {
         if (to.inRange) this.#tell(Uint8Array.of(0x82, ...u32(receipt), 0, 0, 0, 0));
@@ -175,13 +183,26 @@ export class Sim {
 
   // The people
 
+  /** Resolves to whether the board let them in. */
+  login(from) {
+    return new Promise((done) => {
+      this.#send({ from, to: "board", what: "login", ms: airtime(LOGIN) }, () => {
+        const mine = this.board;
+        if (!from.inRange || !mine) return this.clock.later(3000, () => done(false));
+        this.members.add(from);
+        mine.login(from.key, from.owner);
+        this.#send({ from: "board", to: from, what: "welcome", ms: airtime(WELCOME) }, () => done(from.inRange && this.board === mine));
+      });
+    });
+  }
+
   say(from, text) {
     from.last = Math.max(this.unix(), from.last + 1);
     const time = from.last;
     const message = this.#show(from, { mine: true, text, state: "sending" });
     this.#send({ from, to: "board", what: "message", ms: airtime(packet(text)) }, () => {
       // Without power there is no radio either: they are the same thing
-      if (!from.inRange || !this.board) {
+      if (!from.inRange || !this.board || !this.members.has(from)) {
         message.state = "lost";
         return this.on("state", from, message);
       }
@@ -227,6 +248,10 @@ export function prepare(module, disk, unix) {
   const start = unix - 5 * 3600;
   const time = () => Math.floor(start + clock.now() / 1000);
   const sim = new Sim({ module, disk, clock, unix: time, people: Object.values(people) });
+  for (const p of Object.values(people)) {
+    sim.login(p);
+    clock.run(10_000);
+  }
   const story = [
     ["alice", "REGISTER alice", 1],
     ["bob", "REGISTER bob", 1],
@@ -234,11 +259,9 @@ export function prepare(module, disk, unix) {
     ["alice", "V bob", 1],
     ["alice", "V kuba", 1],
     ["alice", ".C Repeaters", 1],
-    ["alice", "E Welcome! Keep it short.", 90],
-    ["kuba", "E The water tower repeater is back!", 60],
-    ["alice", "M", 1],
-    ["alice", "E bob Can you bring the tall antenna on Saturday?", 1],
-    ["alice", "C 1", 20],
+    ["alice", "Welcome! Keep it short.", 1],
+    ["bob", "N", 90],
+    ["kuba", "The water tower repeater is back!", 80],
     ["kasia", "REGISTER kasia", 5],
   ];
   for (const [who, text, minutes] of story) {

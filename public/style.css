@@ -134,7 +134,8 @@ button.contact:hover, .contact.press { background: #dbe6fd; }
 .contact small { color: #475569; }
 .login p { display: flex; justify-content: space-between; margin: 1.5rem 0.9rem; padding: 0.8rem 0.9rem; border: 1px solid #64748b; border-radius: 0.4rem; }
 .login > button { display: block; width: calc(100% - 1.8rem); margin: 0 0.9rem; font-weight: 600; background: #2563eb; border-color: #2563eb; }
-.login > button:hover, .login > .press { background: #1e3a8a; border-color: #1e3a8a; }
+.login > button:disabled { opacity: 1; background: #475569; border-color: #475569; }
+.login > button:enabled:hover, .login > .press { background: #1e3a8a; border-color: #1e3a8a; }
 .chat { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
 .chat li { max-width: 88%; align-self: flex-start; }
 .chat span { display: block; padding: 0.5rem 0.8rem; border-radius: 0.8rem; background: #dedede; color: #111; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; }
@@ -145,6 +146,10 @@ button.contact:hover, .contact.press { background: #dbe6fd; }
 .chat small { margin-top: 0.15rem; text-align: right; }
 .chat b { margin-bottom: 0.15rem; font-weight: 600; color: #1d4ed8; }
 .chat .lost small { color: #b71c1c; }
+.chat li:not(.mine) small { text-align: left; }
+.chat .kuba { color: #a14300; }
+.chat .bob { color: #00695c; }
+.chat .alice { color: #8e24aa; }
 .talk .chat { flex: 1; min-height: 0; padding: 0.8rem; overflow-y: auto; overscroll-behavior: contain; }
 .talk .chat li:first-child { margin-top: auto; }
 .write { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.4rem; padding: 0.6rem 0.8rem 0.7rem; border-top: 1px solid #e2e8f0; }

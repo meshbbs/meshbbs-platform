@@ -46,19 +46,30 @@
   <article>
 <section id="commands">
       <h2>For everyone</h2>
+      <p>NanoBBS and MicroBBS are a room in the MeshCore app. Log in, and what you missed comes by itself. Write something, and all members can read it.</p>
       <table>
         <tbody>
-        <tr><th scope="row">REGISTER name</th><td>Join</td></tr>
-        <tr><th scope="row">K</th><td>List rooms</td></tr>
-        <tr><th scope="row">C 3</th><td>Enter room 3</td></tr>
-        <tr><th scope="row">N</th><td>Read new messages</td></tr>
-        <tr><th scope="row">G</th><td>Go to the next room with something new</td></tr>
+        <tr><th scope="row">REGISTER name</th><td>Join. Then somebody in charge lets you in</td></tr>
+        <tr><th scope="row">M name text</th><td>Private: only for that person</td></tr>
+        <tr><th scope="row">M</th><td>New mail, or the latest again</td></tr>
+        <tr><th scope="row">N</th><td>Is there anything new? For half an hour after you log in or write, it also comes by itself</td></tr>
         <tr><th scope="row">R</th><td>Read back. R 40 starts from number 40</td></tr>
-        <tr><th scope="row">E text</th><td>Post in this room</td></tr>
-        <tr><th scope="row">M</th><td>Open mail. There, E bob text writes to bob</td></tr>
-        <tr><th scope="row">D 12</th><td>Delete your message 12</td></tr>
+        <tr><th scope="row">K</th><td>List rooms</td></tr>
+        <tr><th scope="row">C 3</th><td>Enter room 3. From then on, what you write goes there</td></tr>
+        <tr><th scope="row">D</th><td>Show your latest message. D 12 deletes number 12</td></tr>
         <tr><th scope="row">MESH</th><td>What the radio hears: repeaters and hops</td></tr>
         <tr><th scope="row">PING</th><td>Check that the board hears you</td></tr>
+      </tbody>
+      </table>
+      <p>These only count as commands on their own, so “K thanks” is a message like any other.</p>
+      <h3>MiniBBS, and the earlier version for the XIAO ESP32-S3</h3>
+      <p>These aren’t rooms but contacts you write to. Nothing comes unless you ask, and only what starts with E is a message for others. R, K, C 3, D 12, MESH and PING work as above.</p>
+      <table>
+        <tbody>
+        <tr><th scope="row">N</th><td>Read new messages</td></tr>
+        <tr><th scope="row">G</th><td>Go to the next room with something new</td></tr>
+        <tr><th scope="row">E text</th><td>Post in this room</td></tr>
+        <tr><th scope="row">M</th><td>Open mail. There, E bob text writes to bob</td></tr>
       </tbody>
       </table>
       <p>MiniBBS has more, such as search. Send it <code>H</code>.</p>

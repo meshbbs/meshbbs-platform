@@ -124,10 +124,21 @@ function range(who, on) {
 const screen = (who, name) => ($(`.phone[data-who=${who}] .app`).dataset.screen = name);
 const inside = { bob: false, alice: false };
 
-function enter(who) {
-  inside[who] = true;
-  screen(who, "talk");
+async function join(who) {
+  const mine = sim;
+  const button = $(`.phone[data-who=${who}] .login > button`);
+  screen(who, "login");
+  button.disabled = true;
+  button.textContent = "Logging in…";
+  const ok = await mine.login(people[who]);
+  if (sim !== mine) return false;
+  button.disabled = false;
+  button.textContent = ok ? "Log in" : "No answer. Try again";
+  inside[who] = ok;
+  if (ok) screen(who, "talk");
+  return ok;
 }
+const ago = (secs) => (secs < 120 ? "now" : secs < 7200 ? `${Math.round(secs / 60)} min ago` : `${Math.round(secs / 3600)} hours ago`);
 function write(input, text) {
   input.value = text;
   $("small", input.form).textContent = `${text.length}/150`;
@@ -152,15 +163,15 @@ async function start() {
     range(who, true);
     inside[who] = false;
     screen(who, "list");
+    Object.assign($(".login > button", phone), { disabled: false, textContent: "Log in" });
     const mine = (then) => (e) => {
       e?.preventDefault();
       stop();
       step(TOUR.length - 1);
       then();
     };
-    const say = (text) => {
-      enter(who);
-      if (text.trim()) sim.say(person, text.trim());
+    const say = async (text) => {
+      if (text.trim() && (inside[who] || (await join(who)))) sim.say(person, text.trim());
     };
     $(".write", phone).onsubmit = mine(() => {
       const { value } = input;
@@ -170,7 +181,7 @@ async function start() {
     input.onfocus = stop;
     input.oninput = () => write(input, input.value);
     $("button.contact", phone).onclick = mine(() => screen(who, inside[who] ? "talk" : "login"));
-    $(".login", phone).onsubmit = mine(() => enter(who));
+    $(".login", phone).onsubmit = mine(() => join(who));
     for (const b of phone.querySelectorAll(".back")) b.onclick = mine(() => screen(who, "list"));
     for (const b of phone.querySelectorAll("[data-say]")) b.onclick = mine(() => say(b.dataset.say));
     $("label input", phone).onchange = (e) => {
@@ -184,8 +195,9 @@ async function start() {
       const chat = chats.get(who);
       if (!chat) return;
       m.row = make("li", { className: m.mine ? "mine" : "" });
-      if (!m.mine) m.row.append(make("b", { textContent: BOARD }));
+      if (!m.mine) m.row.append(make("b", { textContent: m.from?.name ?? BOARD, className: m.from?.name.toLowerCase() ?? "" }));
       m.row.append(make("span", { textContent: m.text.trimEnd() }));
+      if (m.from) m.row.append(make("small", { textContent: ago(unix() - m.at) }));
       if (m.mine) m.row.append(make("small", { textContent: STATES[m.state] }));
       chat.append(m.row);
       chat.scrollTop = chat.scrollHeight;
@@ -202,6 +214,8 @@ async function start() {
     },
     power(isOn) {
       $("#power").textContent = isOn ? "Pull the plug" : "Plug it back in";
+      // The radio forgets who was logged in
+      if (!isOn) inside.bob = inside.alice = false;
     },
   };
   sim = new Sim({ module: compiled, disk, clock: new RealClock(), unix, people: Object.values(people), on: (kind, ...a) => on[kind](...a) });
@@ -247,8 +261,13 @@ const acts = {
       $(target, app).classList.remove("press");
       if (turn !== mine) return;
     }
-    enter(who);
-    await pause(700);
+    await join(who);
+  },
+  async get(mine, who, from, what) {
+    const got = () => people[who].messages.some((m) => !m.mine && (m.from?.name ?? null) === from && what.test(m.text));
+    show(who);
+    for (let i = 0; i < 100 && !got() && turn === mine; i++) await pause(150);
+    await pause(1600);
   },
   async power(_, on) {
     on ? sim.power() : sim.cut();
@@ -265,11 +284,10 @@ const acts = {
     await pause(250);
     if (turn !== mine) return;
     write(input, "");
-    const before = person.messages.length;
-    const answered = () => person.messages.slice(before).find((m) => !m.mine);
     sim.say(person, text);
-    for (let i = 0; i < 100 && !answered() && turn === mine; i++) await pause(150);
-    await pause(900 + (answered()?.text.length ?? 0) * 22);
+    const sent = person.messages.at(-1);
+    for (let i = 0; i < 100 && sent.state === "sending" && turn === mine; i++) await pause(150);
+    await pause(900);
   },
 };
 

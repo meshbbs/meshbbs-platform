@@ -45,6 +45,13 @@ export class Board {
     return this.#commands(this.x.bbs_receive(frame.length + 3, this.#since(ms), unix));
   }
 
+  /** Somebody logged in. The next tick may have something for them. */
+  login(key, owner) {
+    const at = this.x.bbs_input();
+    this.view(at, 32).set(key);
+    this.x.bbs_login(at, owner ? 1 : 0);
+  }
+
   tick(ms, unix) {
     return this.#commands(this.x.bbs_tick(this.#since(ms), unix, 1));
   }
