@@ -70,8 +70,9 @@
 
 <section class="why" id="why">
   <div>
+    <h2>Why do you need MeshBBS?</h2>
     <div>
-      <h2>MeshCore alone: eight tries, then silence</h2>
+      <h3>MeshCore alone: eight tries, then silence</h3>
       <p>The MeshCore app sends a message up to eight times in all: four times along the route it knows, then four times to the whole mesh. The longer the message, the longer it waits for an answer in between.</p>
       <p>On a channel there is only one try, and nothing tells you whether anyone heard it.</p>
     </div>
@@ -90,40 +91,14 @@
 <section class="action" id="try">
   <div>
     <h2>See it in action</h2>
-    <p>You use the board from the MeshCore app you already have. This is the real program from the radios, running in your browser: it writes the answers, and every message takes as long as it does on the air. The phones are drawn after the app. Nothing you type leaves this page.</p>
+    <p>You use the board from the MeshCore app you already have. This is the real program from the radios, running in your browser. The tour runs three times as fast as the radio; when it’s your turn, you get the real speed. The phone is drawn after the app, and nothing you type leaves this page.</p>
     <div class="stage" id="stage" data-on="alice">
-      <p class="tabs"><button type="button" data-show="bob">Bob</button><button type="button" data-show="alice">Alice</button></p>
-      <section class="phone" data-who="bob" aria-label="Bob’s phone">
-        <header><h3>Bob</h3><label><input type="checkbox" checked> In range</label></header>
-        <div class="app" data-screen="list">
-          <div class="list">
-            <div class="bar"><div><b>MeshCore</b><small>Bob</small></div></div>
-            <button type="button" class="contact"><i class="face room"><svg aria-hidden="true"><use href="#people"/></svg></i><span><b>Hill board</b><small>Room</small></span></button>
-            <p class="contact"><i class="face"><svg aria-hidden="true"><use href="#person"/></svg></i><span><b>Alice</b><small>Contact</small></span></p>
-            <p class="contact"><i class="face"><svg aria-hidden="true"><use href="#tower"/></svg></i><span><b>Water tower</b><small>Repeater</small></span></p>
-          </div>
-          <form class="login">
-            <div class="bar"><button type="button" class="back" aria-label="Back"><svg aria-hidden="true"><use href="#back"/></svg></button><div><b>Hill board</b><small>Room</small></div></div>
-            <p>Password <span aria-hidden="true">••••••</span></p>
-            <button>Log in</button>
-          </form>
-          <div class="talk">
-            <div class="bar"><button type="button" class="back" aria-label="Back"><svg aria-hidden="true"><use href="#back"/></svg></button><i class="face room"><svg aria-hidden="true"><use href="#people"/></svg></i><div><b>Hill board</b><small>Room</small></div></div>
-            <ol class="chat" aria-live="polite"></ol>
-            <form class="write"><input name="text" autocomplete="off" maxlength="150" aria-label="Message from Bob to the board" placeholder="Send a message…"><button aria-label="Send"><svg aria-hidden="true"><use href="#send"/></svg></button><small>0/150</small></form>
-          </div>
-        </div>
-        <div class="chips"><button type="button" data-say="Hello everyone!"><b>Hello everyone!</b></button><button type="button" data-say="M alice See you soon"><b>M alice See you soon</b></button><button type="button" data-say="R"><b>R</b> Read back</button><button type="button" data-say="H"><b>H</b> All commands</button></div>
-      </section>
-      <div class="guide">
-        <div aria-live="polite">
-          <p id="count"></p>
-          <p id="step"></p>
-        </div>
-        <p class="controls"><button type="button" id="play">Play the tour</button> <button type="button" id="power" class="plain">Pull the plug</button> <button type="button" id="again" class="plain">Start over</button></p>
+      <div class="guide" aria-live="polite">
+        <p id="count"></p>
+        <p id="step"></p>
       </div>
       <section class="phone" data-who="alice" aria-label="Alice’s phone">
-        <header><h3>Alice</h3><label><input type="checkbox" checked> In range</label></header>
+        <header><p class="tabs"><button type="button" data-show="alice">Alice</button><button type="button" data-show="bob">Bob</button></p><label><input type="checkbox" checked> In range</label></header>
         <div class="app" data-screen="list">
           <div class="list">
             <div class="bar"><div><b>MeshCore</b><small>Alice</small></div></div>
@@ -144,10 +119,33 @@
         </div>
         <div class="chips"><button type="button" data-say="M bob See you soon"><b>M bob See you soon</b></button><button type="button" data-say="P"><b>P</b> Who wants to join</button><button type="button" data-say="V kasia"><b>V kasia</b> Let her in</button><button type="button" data-say="R"><b>R</b> Read back</button></div>
       </section>
+      <section class="phone" data-who="bob" aria-label="Bob’s phone">
+        <header><p class="tabs"><button type="button" data-show="alice">Alice</button><button type="button" data-show="bob">Bob</button></p><label><input type="checkbox" checked> In range</label></header>
+        <div class="app" data-screen="list">
+          <div class="list">
+            <div class="bar"><div><b>MeshCore</b><small>Bob</small></div></div>
+            <button type="button" class="contact"><i class="face room"><svg aria-hidden="true"><use href="#people"/></svg></i><span><b>Hill board</b><small>Room</small></span></button>
+            <p class="contact"><i class="face"><svg aria-hidden="true"><use href="#person"/></svg></i><span><b>Alice</b><small>Contact</small></span></p>
+            <p class="contact"><i class="face"><svg aria-hidden="true"><use href="#tower"/></svg></i><span><b>Water tower</b><small>Repeater</small></span></p>
+          </div>
+          <form class="login">
+            <div class="bar"><button type="button" class="back" aria-label="Back"><svg aria-hidden="true"><use href="#back"/></svg></button><div><b>Hill board</b><small>Room</small></div></div>
+            <p>Password <span aria-hidden="true">••••••</span></p>
+            <button>Log in</button>
+          </form>
+          <div class="talk">
+            <div class="bar"><button type="button" class="back" aria-label="Back"><svg aria-hidden="true"><use href="#back"/></svg></button><i class="face room"><svg aria-hidden="true"><use href="#people"/></svg></i><div><b>Hill board</b><small>Room</small></div></div>
+            <ol class="chat" aria-live="polite"></ol>
+            <form class="write"><input name="text" autocomplete="off" maxlength="150" aria-label="Message from Bob to the board" placeholder="Send a message…"><button aria-label="Send"><svg aria-hidden="true"><use href="#send"/></svg></button><small>0/150</small></form>
+          </div>
+        </div>
+        <div class="chips"><button type="button" data-say="Hello everyone!"><b>Hello everyone!</b></button><button type="button" data-say="M alice See you soon"><b>M alice See you soon</b></button><button type="button" data-say="R"><b>R</b> Read back</button><button type="button" data-say="H"><b>H</b> All commands</button></div>
+      </section>
       <figure class="air">
-        <canvas id="air" role="img" aria-label="What is on the air right now: a burst of rising lines for every transmission"></canvas>
-        <figcaption>On the air, last 20 seconds. The board has used <b id="used">0 s</b> of the 180 seconds it allows itself in an hour.</figcaption>
+        <canvas id="air" role="img" aria-label="What is on the air right now: a burst of rising lines for every transmission of Alice, the board, Bob and the repeaters"></canvas>
+        <figcaption>What a radio hears: the last 12 seconds on the air. ✓ means “got it”. The board has used <b id="used">0 s</b> of the 180 seconds it allows itself in an hour.</figcaption>
       </figure>
+      <p class="controls"><button type="button" id="play">Play the tour</button> <button type="button" id="power" class="plain">Pull the plug</button> <button type="button" id="again" class="plain">Start over</button></p>
     </div>
     <p id="broken" hidden>This needs WebAssembly, and your browser has it switched off.</p>
   </div>
@@ -283,6 +281,18 @@
     </table>
     <h3>What about MeshCore’s own room servers?</h3>
     <p>They keep messages too: the last 32 posts of one room, until the next restart, usually on a radio of their own. If that’s all you need, use one. MeshBBS is for more than one room, private mail, and messages that are still there after a power cut.</p>
+  </div>
+</section>
+
+<section class="promise" id="promise">
+  <div>
+    <h2>Our promise</h2>
+    <p class="big">You’ll get every update of the official MeshCore firmware, with the board on top.</p>
+    <div class="terms">
+      <div><h3>We stay on MeshCore</h3><p>NanoBBS and MicroBBS are a fork of the official firmware, and we keep it in step. Every night we look for what MeshCore has released, and test it together with the board. What passes goes into ours. <a href="https://github.com/meshbbs/meshbbs-firmware/actions/workflows/sync.yml">You can watch it work.</a></p></div>
+      <div><h3>We take nothing away</h3><p>Everything MeshCore does, it still does. Switch the board off, and your radio works as if it weren’t there.</p></div>
+      <div><h3>You can always go back</h3><p>Install the official firmware over ours whenever you like. On a Raspberry Pi there’s nothing to undo, because the radio next to it keeps its official firmware.</p></div>
+    </div>
   </div>
 </section>
 

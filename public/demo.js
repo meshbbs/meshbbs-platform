@@ -3,7 +3,7 @@
 
 import { Disk } from "./board.js";
 import { RealClock, Sim, prepare } from "./sim.js";
-import { TOUR } from "./tour.js";
+import { SPEED, TOUR, reading } from "./tour.js";
 
 const $ = (s, within = document) => within.querySelector(s);
 const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
@@ -39,9 +39,11 @@ let turn = 0; // whoever holds the latest number may go on
 
 // What is on the air, as a waterfall shows it
 
-const ROWS = ["bob", "board", "alice", "mesh"];
+const ROWS = ["alice", "board", "bob", "mesh"];
 const NAMES = { bob: "Bob", board: "The board", alice: "Alice", mesh: "Repeaters" };
-const SECONDS = 20;
+const SECONDS = 12;
+const label = (t) => (t.what === "receipt" || t.what === "welcome" ? "✓" : t.from === "board" && t.to ? `to ${t.to.name}` : t.what);
+const trouble = (row) => (row === "board" && !sim.board ? "no power" : people[row] && !people[row].inRange ? "out of range" : "");
 const bursts = [];
 let drawing = false;
 
@@ -53,41 +55,52 @@ function draw() {
   const c = canvas.getContext("2d");
   c.setTransform(scale, 0, 0, scale, 0, 0);
   c.clearRect(0, 0, w, h);
-  const now = performance.now();
-  const left = 84;
+  const now = sim.clock.now();
+  const left = 92;
   const row = h / ROWS.length;
   const x = (t) => w - ((now - t) / 1000 / SECONDS) * (w - left);
   while (bursts.length && x(bursts[0].at + bursts[0].ms) < left) bursts.shift();
-  c.font = "600 15px Text, sans-serif";
   c.textBaseline = "middle";
   ROWS.forEach((name, i) => {
-    c.fillStyle = "#c9ced3";
-    c.fillText(NAMES[name], 0, row * (i + 0.5));
-    if (i) c.fillRect(0, Math.round(row * i), w, 0.5);
+    const wrong = trouble(name);
+    c.fillStyle = "#fff";
+    c.font = "700 16px Text, sans-serif";
+    c.fillText(NAMES[name], 0, row * (i + 0.5) - (wrong ? 9 : 0));
+    c.font = "400 14px Text, sans-serif";
+    if (wrong) c.fillText(wrong, 0, row * (i + 0.5) + 10);
+    c.fillStyle = "#565c62";
+    if (i) c.fillRect(0, Math.round(row * i), w, 1);
   });
   c.save();
   c.beginPath();
   c.rect(left, 0, w - left, h);
   c.clip();
   c.lineWidth = 2;
+  const labelled = {};
   for (const b of bursts) {
-    const top = row * ROWS.indexOf(b.row) + 6;
-    const high = row - 12;
+    const top = row * ROWS.indexOf(b.row) + 21;
+    const high = row - 29;
+    const wide = Math.max(6, high / 9);
     const from = x(b.at);
     const to = Math.min(w, x(b.at + b.ms));
-    c.strokeStyle = b.row === "board" ? "#ffd21f" : "#fff";
+    c.strokeStyle = c.fillStyle = b.row === "board" ? "#ffd21f" : "#fff";
+    // No room for it next to the one before, on a narrow screen
+    if (from > (labelled[b.row] ?? -Infinity)) {
+      c.fillText(b.label, from, top - 10);
+      labelled[b.row] = from + c.measureText(b.label).width + 4;
+    }
     c.save();
     c.beginPath();
     c.rect(from, top, to - from, high);
     c.clip();
     c.beginPath();
-    for (let i = 0, at = from; at < to; i++, at += 7) {
+    for (let i = 0, at = from; at < to; i++, at += wide) {
       const s = i < 4 ? 0 : b.symbols[i % b.symbols.length];
       c.moveTo(at, top + high * (1 - s));
-      c.lineTo(at + 7 * (1 - s), top);
+      c.lineTo(at + wide * (1 - s), top);
       if (s) {
-        c.moveTo(at + 7 * (1 - s), top + high);
-        c.lineTo(at + 7, top + high * (1 - s));
+        c.moveTo(at + wide * (1 - s), top + high);
+        c.lineTo(at + wide, top + high * (1 - s));
       }
     }
     c.stroke();
@@ -118,6 +131,7 @@ function range(who, on) {
   const phone = $(`.phone[data-who=${who}]`);
   phone.classList.toggle("away", !on);
   $("label input", phone).checked = on;
+  if (sim) draw();
 }
 
 // The app: a list of contacts, a room to log in to, and the room itself
@@ -147,6 +161,7 @@ function write(input, text) {
 async function start() {
   const compiled = await compiling;
   sim?.cut();
+  bursts.length = 0;
   ahead = 0;
   const unix = () => Math.floor(Date.now() / 1000) + ahead;
   const disk = new Disk();
@@ -209,13 +224,14 @@ async function start() {
     },
     air(t) {
       const who = t.from?.name ? t.from.name.toLowerCase() : t.from;
-      bursts.push({ row: ROWS.includes(who) ? who : "mesh", at: performance.now(), ms: t.ms, symbols: Array.from({ length: 11 }, () => 0.1 + Math.random() * 0.8) });
+      bursts.push({ label: label(t), row: ROWS.includes(who) ? who : "mesh", at: sim.clock.now(), ms: t.ms, symbols: Array.from({ length: 11 }, () => 0.1 + Math.random() * 0.8) });
       keepDrawing();
     },
     power(isOn) {
       $("#power").textContent = isOn ? "Pull the plug" : "Plug it back in";
       // The radio forgets who was logged in
       if (!isOn) inside.bob = inside.alice = false;
+      if (sim) draw();
     },
   };
   sim = new Sim({ module: compiled, disk, clock: new RealClock(), unix, people: Object.values(people), on: (kind, ...a) => on[kind](...a) });
@@ -232,6 +248,7 @@ function step(n) {
 function stop() {
   if (!stage.classList.contains("playing")) return;
   turn++;
+  sim.clock.speed = 1;
   stage.classList.remove("playing");
   step(TOUR.length - 1);
   // It may have stopped halfway through something
@@ -247,17 +264,17 @@ const acts = {
   range(_, who, on) {
     show(who);
     range(who, on);
-    return pause(900);
+    return pause(300);
   },
   async open(mine, who) {
     show(who);
     const app = $(`.phone[data-who=${who}] .app`);
-    for (const [name, target, look] of [["list", "button.contact", 900], ["login", ".login > button", 1200]]) {
+    for (const [name, target, look] of [["list", "button.contact", 450], ["login", ".login > button", 450]]) {
       screen(who, name);
       await pause(look);
       if (turn !== mine) return;
       $(target, app).classList.add("press");
-      await pause(350);
+      await pause(150);
       $(target, app).classList.remove("press");
       if (turn !== mine) return;
     }
@@ -266,9 +283,13 @@ const acts = {
   async get(mine, who, from, what) {
     const got = () => people[who].messages.some((m) => !m.mine && (m.from?.name ?? null) === from && what.test(m.text));
     show(who);
-    for (let i = 0; i < 100 && !got() && turn === mine; i++) await pause(150);
-    await pause(1600);
+    for (let i = 0; i < 300 && !got() && turn === mine; i++) await pause(50);
+    await pause(500);
   },
+  // The same without looking at their phone
+  join: (_, who) => join(who),
+  mesh: () => sim.advert(0),
+  write: (_, who, text) => void sim.say(people[who], text),
   async power(_, on) {
     on ? sim.power() : sim.cut();
   },
@@ -278,16 +299,16 @@ const acts = {
     show(who);
     for (let i = 1; i <= text.length && !calm.matches; i++) {
       write(input, text.slice(0, i));
-      await pause(text.length > 6 ? 28 : 160);
+      await pause(12);
       if (turn !== mine) return;
     }
-    await pause(250);
+    await pause(150);
     if (turn !== mine) return;
     write(input, "");
     sim.say(person, text);
     const sent = person.messages.at(-1);
-    for (let i = 0; i < 100 && sent.state === "sending" && turn === mine; i++) await pause(150);
-    await pause(900);
+    for (let i = 0; i < 300 && sent.state === "sending" && turn === mine; i++) await pause(50);
+    await pause(400);
   },
 };
 
@@ -296,14 +317,17 @@ async function play() {
   stage.classList.add("playing");
   $("#play").textContent = "Stop the tour";
   await start();
-  for (const [n, { does }] of TOUR.entries()) {
+  sim.clock.speed = SPEED;
+  for (const [n, { says, does }] of TOUR.entries()) {
     if (turn !== mine) return;
     step(n);
-    await pause(1100);
+    const read = does.length && pause(reading(says));
+    await pause(300);
     for (const [act, ...rest] of does) {
       if (turn !== mine) return;
       await (act === "wait" ? pause(...rest) : acts[act](mine, ...rest));
     }
+    await read;
   }
   if (turn === mine) stop();
 }

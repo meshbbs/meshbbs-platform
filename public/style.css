@@ -99,6 +99,7 @@ tbody tr:first-child > * { border-top: 2px solid #000; }
 tbody th { font-weight: 700; }
 main > .why { padding-block: clamp(3rem, 6vw, 5rem); }
 .why > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem var(--gap); }
+.why h2 { grid-column: 1 / -1; margin-bottom: 0; }
 .why table { align-self: start; }
 .why td:last-child { font-family: Head, sans-serif; font-weight: 900; font-size: 1.75rem; line-height: 1; }
 .why th, .why td { vertical-align: baseline; }
@@ -107,9 +108,15 @@ main > .why { padding-block: clamp(3rem, 6vw, 5rem); }
 /* In action */
 main > .action { background: #000; color: #fff; }
 .action a:hover, .action ::selection { color: #000; background: var(--yellow); }
-.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1fr); gap: 2rem var(--gap); margin-top: 2.5rem; }
-.phone > header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.75rem; }
-.phone h3 { margin: 0; font-size: 1.5rem; }
+.stage { display: grid; grid-template: "phone guide" auto "phone air" minmax(0, 1fr) "phone controls" auto / minmax(0, 23rem) minmax(0, 1fr); gap: 1.5rem var(--gap); margin-top: 2.5rem; }
+.phone { grid-area: phone; }
+.stage[data-on="bob"] [data-who="alice"], .stage[data-on="alice"] [data-who="bob"] { display: none; }
+.phone > header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
+.tabs { display: flex; margin: 0; }
+.tabs button { padding: 0.3rem 0.9rem; background: none; color: #fff; border-color: #fff; border-radius: 0; }
+.tabs button + button { border-left: 0; }
+.tabs button:hover { background: #3b3f44; }
+.stage[data-on="bob"] [data-show="bob"], .stage[data-on="alice"] [data-show="alice"] { background: #fff; color: #000; }
 .phone label { display: flex; align-items: center; gap: 0.4rem; font-size: 1rem; }
 .phone input[type="checkbox"] { accent-color: var(--yellow); width: 1.1rem; height: 1.1rem; margin: 0; }
 
@@ -162,19 +169,18 @@ button.contact:hover, .contact.press { background: #dbe6fd; }
 .chips button { padding: 0.35rem 0.7rem; font-size: 1rem; font-weight: 400; background: none; color: #fff; border: 1px solid #8b9198; }
 .chips button:hover { background: #fff; color: #000; border-color: #fff; }
 .playing .chips { visibility: hidden; }
-.guide { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
-#count { margin: 0 0 0.75rem; min-height: 1.5em; font-weight: 700; color: #c9ced3; }
-#step { margin: 0; font-family: Head, sans-serif; font-weight: 900; font-size: clamp(1.75rem, 2.7vw, 2.5rem); line-height: 1.05; color: var(--yellow); text-wrap: balance; }
-.controls { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
+.guide { grid-area: guide; min-height: 7.8rem; }
+#count { margin: 0 0 0.4rem; min-height: 1.5em; font-weight: 700; color: #c9ced3; }
+#step { margin: 0; font-family: Head, sans-serif; font-weight: 900; font-size: clamp(1.75rem, 3vw, 2.6rem); line-height: 1.05; color: var(--yellow); text-wrap: balance; }
+.controls { grid-area: controls; display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
 .controls button { background: var(--yellow); border-color: var(--yellow); color: #000; }
 .controls button:hover { background: #fff; border-color: #fff; }
 .controls .plain { background: none; border-color: #fff; color: #fff; }
 .controls .plain:hover { background: #fff; color: #000; }
-.air { grid-column: 1 / -1; }
-.air canvas { display: block; width: 100%; height: 9.5rem; border-block: 1px solid #565c62; }
+.air { grid-area: air; display: flex; flex-direction: column; }
+.air canvas { display: block; flex: 1; width: 100%; height: 0; min-height: 20rem; border-block: 1px solid #565c62; }
 .air figcaption { margin-top: 0.75rem; font-size: 1rem; color: #c9ced3; }
 .air b { color: #fff; font-feature-settings: "tnum"; }
-.tabs { display: none; }
 
 /* The versions */
 .intro { max-width: 52rem; }
@@ -221,6 +227,12 @@ main > .mini { background: var(--mist); }
 .compare tbody th { width: 22%; }
 .compare tbody td { width: 26%; }
 main > :is(.get, .help) { background: var(--yellow); }
+main > .promise { background: #000; color: #fff; }
+.promise a:hover { color: #000; background: var(--yellow); }
+.promise .big { max-width: 24ch; font-family: Head, sans-serif; font-weight: 900; font-size: clamp(1.75rem, 4vw, 3.25rem); line-height: 1.05; color: var(--yellow); text-wrap: balance; margin: 0; }
+.terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 2rem var(--gap); margin-top: clamp(2rem, 4vw, 3.5rem); }
+.terms > div { border-top: 2px solid #fff; padding-top: 1rem; }
+.terms p { margin: 0; }
 .get :is(th, td) { border-color: #000; }
 .get tbody th { width: 21%; font-size: 1.375rem; line-height: 1.2; }
 .get tbody th span { display: block; font-weight: 400; font-size: 1.0625rem; line-height: 1.4; }
@@ -264,8 +276,8 @@ pre { background: #000; color: #fff; padding: 1rem 1.2rem; border-radius: 0.3rem
 .page tbody td { padding-block: 0.45rem; }
 
 @media (max-width: 62rem) {
-  .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .guide { grid-column: 1 / -1; grid-row: 1; }
+  .stage { grid-template: "guide guide" auto "phone air" minmax(0, 1fr) "phone controls" auto / minmax(0, 21rem) minmax(0, 1fr); }
+  .guide { min-height: 5rem; }
   .page { grid-template-columns: minmax(0, 1fr); }
   .page > nav { position: static; margin-bottom: 2.5rem; }
   .page > nav ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
@@ -295,13 +307,8 @@ pre { background: #000; color: #fff; padding: 1rem 1.2rem; border-radius: 0.3rem
   .later { min-height: 0; }
   .later::before { content: "3 hours later"; font-weight: 400; }
 
-  /* One phone at a time: whoever is busy */
-  .stage { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .tabs { display: flex; gap: 0.5rem; margin: 0; grid-row: 2; }
-  .tabs button { flex: 1; background: none; border-color: #fff; }
-  .stage[data-on="bob"] [data-show="bob"], .stage[data-on="alice"] [data-show="alice"] { background: #fff; color: #000; }
-  .stage[data-on="bob"] [data-who="alice"], .stage[data-on="alice"] [data-who="bob"] { display: none; }
-  .app { height: 24rem; }
+  .stage { grid-template: "guide" "phone" "air" "controls" / minmax(0, 1fr); gap: 0.75rem; }
+  .app { height: 22rem; }
   .phone { width: min(24rem, 100%); margin-inline: auto; }
   /* What it is, and below it for example and today */
   .get table, .get tbody, .get tr, .get tbody :is(th, td) { display: block; width: auto !important; }
@@ -310,11 +317,9 @@ pre { background: #000; color: #fff; padding: 1rem 1.2rem; border-radius: 0.3rem
   .get tbody tr > * { border: 0; padding: 0 0 0.4rem; }
   .get tbody tr:first-child > * { border: 0; }
   .help .button { flex: 1 1 100%; }
-  .guide { gap: 1rem; }
-  .guide > div { min-height: 7.6rem; }
-  .playing .controls .plain, .playing .tabs { display: none; }
-  .stage { row-gap: 0.75rem; }
-  .air canvas { height: 8rem; }
+  .guide { min-height: 6.8rem; }
+  .playing .chips { display: none; }
+  .air canvas { min-height: 13rem; }
 
   /* Three columns with the question above them */
   .compare table, .compare thead, .compare tbody { display: block; }

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Disk } from "../public/board.js";
 import { Sim, VirtualClock, prepare } from "../public/sim.js";
-import { TOUR } from "../public/tour.js";
+import { TOUR, reading } from "../public/tour.js";
 
 test("the tour works out", async () => {
   const module = new WebAssembly.Module(readFileSync(new URL("../public/nanobbs.wasm", import.meta.url)));
@@ -19,10 +19,11 @@ test("the tour works out", async () => {
     const before = { alice: people.alice.messages.length, bob: people.bob.messages.length };
     for (const [act, a, b, what] of does) {
       if (act === "wait") clock.run(a);
+      else if (act === "mesh") sim.advert(0);
       else if (act === "later") ahead += a * 3600;
       else if (act === "range") people[a].inRange = b;
       else if (act === "power") a ? sim.power() : (sim.cut(), inside.clear());
-      else if (act === "open") {
+      else if (act === "open" || act === "join") {
         assert.ok(sim.board && people[a].inRange, says);
         const ok = sim.login(people[a]);
         clock.run(15_000);
@@ -33,7 +34,7 @@ test("the tour works out", async () => {
         const got = people[a].messages.slice(before[a]).some((m) => !m.mine && (m.from?.name ?? null) === b && what.test(m.text));
         assert.ok(got, `${says}: ${JSON.stringify(people[a].messages.slice(before[a]).map((m) => m.text))}`);
         promises++;
-      } else if (act === "say") {
+      } else if (act === "say" || act === "write") {
         assert.ok(sim.board && people[a].inRange && inside.has(a), says);
         sim.say(people[a], b);
         const sent = people[a].messages.at(-1);
@@ -42,6 +43,7 @@ test("the tour works out", async () => {
       } else assert.fail(act);
     }
   }
-  assert.ok(promises >= 5);
+  assert.ok(promises >= 4);
+  assert.ok(TOUR.slice(0, -1).reduce((sum, t) => sum + reading(t.says), 0) < 24_000, "half a minute at most, and radio takes time too");
   assert.ok(sim.board && people.bob.inRange && people.alice.inRange, "everything is on when it's the visitor's turn");
 });

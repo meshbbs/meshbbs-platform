@@ -47,7 +47,7 @@ test("visitors get what they missed, and can answer", async () => {
   const w = world();
   assert.deepEqual(await w.open("bob"), ["Kuba: The water tower repeater is back!"]);
   assert.ok(Math.abs(w.people.bob.messages.at(-1).at - (1_800_000_000 - 202 * 60)) < 300, "with the time it was written");
-  assert.deepEqual(await w.open("alice"), ["Kuba: The water tower repeater is back!"]);
+  assert.deepEqual(await w.open("alice"), []);
   assert.equal(w.ask("bob", "Finally!"), "");
   assert.deepEqual([w.people.alice.messages.at(-1).text, w.people.alice.messages.at(-1).from], ["Finally!", w.people.bob]);
   assert.equal(w.ask("bob", "M alice I will"), "Kept for alice.");

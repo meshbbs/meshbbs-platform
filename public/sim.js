@@ -48,11 +48,20 @@ export class VirtualClock {
 }
 
 export class RealClock {
+  #speed = 1;
+  #since = performance.now();
+  #before = 0;
   now() {
-    return performance.now();
+    return this.#before + (performance.now() - this.#since) * this.#speed;
+  }
+  /** From now on, this many times faster than real time. */
+  set speed(times) {
+    this.#before = this.now();
+    this.#since = performance.now();
+    this.#speed = times;
   }
   later(ms, run) {
-    setTimeout(run, ms);
+    setTimeout(run, ms / this.#speed);
   }
 }
 
@@ -261,7 +270,8 @@ export function prepare(module, disk, unix) {
     ["alice", ".C Repeaters", 1],
     ["alice", "Welcome! Keep it short.", 1],
     ["bob", "N", 90],
-    ["kuba", "The water tower repeater is back!", 80],
+    ["kuba", "The water tower repeater is back!", 1],
+    ["alice", "N", 79],
     ["kasia", "REGISTER kasia", 5],
   ];
   for (const [who, text, minutes] of story) {
