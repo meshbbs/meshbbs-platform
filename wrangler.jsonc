@@ -3,7 +3,8 @@
   "name": "meshbbs",
   "main": "server/worker.js",
   "compatibility_date": "2026-12-24",
-  "workers_dev": true,
+  "workers_dev": false,
+  "routes": [{ "pattern": "meshbbs.org", "custom_domain": true }],
   "preview_urls": false,
   // Files first. The script only sees what isn't one.
   "assets": { "directory": "./public" },
@@ -14,11 +15,11 @@
   ],
   // Reports arrive in the first minutes of every hour
   "triggers": { "crons": ["20 * * * *"] },
-  // Alerts stay off until ALERTS_FROM is an address on a domain that is set up
-  // for Cloudflare Email Sending
+  // ALERTS_FROM has to be on a domain set up for Cloudflare Email Sending. Empty
+  // it to turn alerts off.
   "send_email": [{ "name": "EMAIL" }],
   // SITE: the address of this site, for links in emails.
-  "vars": { "ALERTS_FROM": "", "SITE": "" },
+  "vars": { "ALERTS_FROM": "alerts@meshbbs.org", "SITE": "https://meshbbs.org" },
   // Only errors we log ourselves. Not requests, since those contain people's
   // IP addresses and the secret links in emails.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } }

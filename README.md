@@ -1,7 +1,10 @@
 # The MeshBBS platform
 
-Tools that help [MeshCore](https://meshcore.io) networks grow, for the people who
-run them. The first one is the map.
+[meshbbs.org](https://meshbbs.org): tools that help
+[MeshCore](https://meshcore.io) networks grow, for the people who run them. It
+has the website of the MeshBBS boards, with
+[NanoBBS](https://github.com/meshbbs/meshbbs-nano) running in the page, and the
+map.
 
 ## The map
 
@@ -29,6 +32,9 @@ own announcements say it is.
 - A new board counts from its third report on. To hide one, set `hidden` to 1 in
   the `boards` table.
 
+`public/nanobbs.wasm` and `public/get/` are built by meshbbs-nano, whose README
+says how.
+
 It is a Cloudflare Worker with a D1 database. `server/` is the Worker and
 `public/` the page, with no build step.
 
@@ -49,9 +55,10 @@ wrangler d1 migrations apply meshbbs --remote
 wrangler deploy
 ```
 
-For alerts, set up a domain for Cloudflare Email Sending (it needs the Workers
-Paid plan), then set `ALERTS_FROM` to an address on it and `SITE` to the address
-of the map. Until then the page doesn't offer them.
+For a copy of your own, change `routes`, `database_id` and `vars` in
+`wrangler.jsonc`. Alerts need a domain set up for Cloudflare Email Sending, which
+needs the Workers Paid plan. With an empty `ALERTS_FROM` the page doesn't offer
+them.
 
 ## License
 
