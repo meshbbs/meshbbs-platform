@@ -64,7 +64,7 @@
         <li><button type="button"><time>8:06</time> <span>She becomes its sysop</span></button><p>She logs in from the MeshCore app with the password on the screen. It’s her own radio, so nothing goes on the air.</p></li>
         <li><button type="button"><time>13:00</time> <span>Gus joins from behind the hill</span></button><p>A repeater passes his messages on. Olive lets him in.</p></li>
         <li><button type="button"><time>21:00</time> <span>He posts something and goes to bed</span></button><p>Nobody has to be listening. The board keeps it.</p></li>
-        <li><button type="button"><time>3:00</time> <span>The radio’s battery dies</span></button><p>Before it goes off, the board saves everything. With power back, it’s all there.</p></li>
+        <li><button type="button"><time>3:00</time> <span>The radio’s battery dies</span></button><p>The board had saved his message long before. With power back, it’s all there.</p></li>
         <li><button type="button"><time>6:00</time> <span>Olive reads it over breakfast</span></button><p>She asks for what’s new, and answers.</p></li>
         <li><button type="button"><time>6:30</time> <span>Gus wakes up to an answer</span></button><p>Neither of them had to wait for the other.</p></li>
       </ol>
@@ -151,7 +151,7 @@
       <tr><th scope="row">Good for</th><td>A board that comes with you</td><td>A board for the whole area, always on</td><td>A bigger board, with internet if you like</td></tr>
       <tr><th scope="row">You turn it on</th><td>In the radio’s own menu</td><td>From the repeater’s admin page, or over USB</td><td>On the Pi</td></tr>
       <tr><th scope="row">Messages are kept</th><td>On the radio’s storage chip, next to your contacts</td><td>On the radio’s storage chip, which MeshCore doesn’t use there</td><td>In a database on the Pi’s memory card</td></tr>
-      <tr><th scope="row">If the power fails</th><td>At most the last 10 minutes are lost. Nothing, if the battery ran low first</td><td>Nothing is lost</td><td>Nothing is lost</td></tr>
+      <tr><th scope="row">If the power fails</th><td>At most the last hour is lost, or the last 10 minutes if the battery was low</td><td>Nothing is lost</td><td>Nothing is lost</td></tr>
       <tr><th scope="row">Messages you can read</th><td>About 800</td><td>About 4,000</td><td>All of them</td></tr>
       <tr><th scope="row">Members and rooms</th><td>128 and 16</td><td>250 and 16</td><td>No fixed limit</td></tr>
       <tr><th scope="row">Rooms, mail, approval, bans</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
@@ -166,7 +166,8 @@
     </tbody>
   </table></div>
   <h3>Why NanoBBS doesn’t save at once</h3>
-  <p>A storage chip wears out a little every time something is saved, and in a handheld your contacts are on the same chip. So NanoBBS saves messages together, every 10 minutes or 20 changes. When the battery runs low, or when you switch the radio off, it saves right away. You can change the 10 minutes, or have every message saved at once.</p>
+  <p>A storage chip wears out a little every time something is saved, and in a handheld your contacts are on the same chip. So NanoBBS saves once an hour while the battery is fine, and every 10 minutes when it gets low, below 3.5 volts. It also saves when you switch the radio off in its menu, and when someone deletes a message.</p>
+  <p>You can change all three on the board’s admin page in the MeshCore app: <code>set save 60</code> and <code>set save.low 10</code> are minutes, and <code>set save.volts 3.5</code> is what counts as low. With <code>set save 0</code> every message is saved at once. <code>get save</code> shows what is set.</p>
   <p>MicroBBS has no need to wait. It writes every message to a fresh place, and it takes thousands of messages before it uses the same place again.</p>
 </section>
 
@@ -325,7 +326,7 @@ per_board = 30</pre>
     <div><dt>It keeps to itself on your Pi</dt><dd>MiniBBS runs as a user of its own and can’t see your files.</dd></div>
     <div><dt>It leaves the channel to people</dt><dd>It transmits only to answer someone, for at most 180 seconds in any hour.</dd></div>
     <div><dt>It works when the internet doesn’t</dt><dd>NanoBBS and MicroBBS never connect to it. MiniBBS does only if you join the map or add a command that needs it.</dd></div>
-    <div><dt>It keeps what matters</dt><dd>When the power fails, what was posted is still there. Only NanoBBS can lose the last 10 minutes.</dd></div>
+    <div><dt>It keeps what matters</dt><dd>When the power fails, what was posted is still there. Only NanoBBS can lose the last hour, because it saves less often to spare its chip.</dd></div>
     <div><dt>Deleted means deleted</dt><dd>The text is overwritten at once. Older backups may still have it, and a memory card or flash chip can keep traces for a while.</dd></div>
     <div><dt>The sysop can’t read your mail over the air</dt><dd>But it is stored unencrypted, so whoever holds the Pi or the radio could. Don’t send secrets.</dd></div>
   </dl>
