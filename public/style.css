@@ -127,3 +127,94 @@ footer { padding-block: 2rem 3rem; font-size: 0.9375rem; }
   html { scroll-behavior: auto; }
   #waves circle { animation: none; r: 24px; }
 }
+
+/* A day and a night. The sky runs from edge to edge. */
+@property --x { syntax: "<number>"; inherits: false; initial-value: 0.18; }
+.scene { --sky: var(--card); --line: var(--ink); --light: var(--spot); position: relative; height: clamp(10rem, 17vw, 14rem); margin: 1.5rem calc(-1 * max(var(--gap), (100vw - 74rem) / 2)) 0; overflow: hidden; background: var(--sky); transition: background 1.6s; }
+.scene[data-sky="day"] { --sky: var(--tint); }
+.scene[data-sky="dusk"] { --sky: var(--half); }
+.scene[data-sky="night"] { --sky: var(--deep); --line: var(--half); }
+.scene > * { position: absolute; }
+.ground { inset: 0; width: 100%; height: 100%; }
+.ground path { fill: var(--card); stroke: var(--line); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: fill 1.6s, stroke 1.6s; }
+[data-sky="night"] .ground path { fill: #14276f; }
+.house, .tower { overflow: visible; transform: translate(-50%, -100%); }
+.house { width: 3.75rem; height: 3.1rem; top: 84%; }
+.house.olive { left: 9%; }
+.house.gus { left: 91%; }
+.tower { left: 50%; top: 32%; width: 2rem; height: 3.5rem; }
+.house path, .tower path, .window { fill: none; stroke: var(--line); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; transition: stroke 1.6s, fill 0.5s; }
+.house path:first-child { fill: var(--card); }
+[data-sky="night"] .house path:first-child { fill: #14276f; }
+.window { fill: var(--light); }
+.dark .window { fill: transparent; }
+.sun, .moon { left: calc(var(--x) * 100%); top: calc(84% - 270% * var(--x) * (1 - var(--x))); width: 2.6rem; height: 2.6rem; margin: -1.3rem; border-radius: 50%; background: var(--spot); transition: --x 1.8s ease-in-out; }
+.moon { --x: 1.12; width: 2rem; height: 2rem; margin: -1rem; background: var(--card); }
+.still { transition: none; }
+.stars { inset: 0; opacity: 0; transition: opacity 1.6s; background: radial-gradient(circle, var(--card) 1px, transparent 1.6px) 1rem 1.2rem / 9rem 5.5rem, radial-gradient(circle, var(--half) 1px, transparent 1.6px) 5rem 3.4rem / 13rem 7rem; }
+[data-sky="night"] .stars { opacity: 1; }
+.packet { width: 0.9rem; height: 0.9rem; margin: -0.45rem; border-radius: 50%; background: var(--spot); border: 2px solid var(--card); }
+.rings { width: 7rem; height: 7rem; margin: -3.5rem; border-radius: 50%; border: 2px solid var(--spot); }
+
+.tale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: calc(var(--gap) * 1.25); margin-top: 1.5rem; }
+.tale h3 { margin: 0; color: var(--ink); }
+.who { display: none; }
+.live .who { display: flex; flex-direction: column; height: 26rem; }
+.who p { margin: 0 0 0.75rem; }
+.radio { display: flex; align-items: center; gap: 0.9rem; width: 15.5rem; max-width: 100%; padding: 0.8rem; border: 2px solid var(--ink); border-radius: 0.9rem; background: #fff; }
+.who .screen { flex: 1; margin: 0; height: 5rem; padding: 0.45rem 0.6rem; border-radius: 0.25rem; background: var(--deep); color: #fff; font: 0.8125rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-line; text-align: center; transition: background 0.4s; }
+.dead .screen { background: #000; }
+.stick { width: 1.5rem; height: 1.5rem; border: 2px solid var(--ink); border-radius: 50%; }
+.keeps { display: flex; align-items: center; gap: 0.6rem; min-height: 1.6rem; margin-top: 0.6rem !important; font-size: 0.9375rem; }
+.cards { display: flex; gap: 0.25rem; }
+.cards:empty { display: none; }
+.cards i { width: 1.4rem; height: 1rem; border-radius: 0.15rem; background: var(--spot); animation: drop 0.4s ease-out; }
+@keyframes drop { from { transform: translateY(-1.5rem); opacity: 0; } }
+.said { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.4rem; }
+/* From the top while there is room, and then the latest stays in sight */
+.said li:last-child { margin-bottom: auto; }
+.said li { flex: none; max-width: 92%; min-height: 2.1rem; padding: 0.35rem 0.7rem; border-radius: 0.9rem; border-bottom-left-radius: 0.2rem; background: var(--tint); align-self: flex-start; font-size: 0.96875rem; line-height: 1.4; overflow-wrap: anywhere; }
+.said .mine { align-self: flex-end; background: var(--ink); color: #fff; border-radius: 0.9rem; border-bottom-right-radius: 0.2rem; }
+.day { list-style: none; margin: 0 0 1.25rem; padding: 0; }
+.day button { display: grid; grid-template-columns: 4rem 1fr; align-items: baseline; width: 100%; padding: 0.4rem 0; text-align: left; font-weight: 500; background: none; border: 0; color: var(--deep); }
+.day button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.18em; }
+.day time { font-feature-settings: "tnum"; }
+.day p { margin: 0 0 0.75rem 4rem; }
+.live .day li:not(.now) p { display: none; }
+.day .now button { font-family: Head, sans-serif; font-weight: 800; font-size: 1.3rem; line-height: 1.2; color: var(--ink); letter-spacing: -0.01em; }
+.day .now time { font-size: 1.0625rem; color: var(--spot); }
+.play { display: none; }
+.live .play { display: inline-block; min-width: 7rem; }
+@media (max-width: 60rem) {
+  .tale { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .middle { grid-column: 1 / -1; grid-row: 1; min-height: 23rem; }
+}
+@media (max-width: 44rem) {
+  .tale { gap: 1rem; }
+  /* One scene at a time, and the others as their hours, so the talk stays in sight */
+  .middle { min-height: 0; }
+  .live .day { display: flex; flex-wrap: wrap; gap: 0 0.4rem; justify-content: space-between; margin-bottom: 0.5rem; }
+  .live .day .now { order: -1; flex: 0 0 100%; min-height: 9rem; }
+  .live .day li:not(.now) button { display: block; width: auto; text-decoration: underline; text-underline-offset: 0.18em; }
+  .live .day li:not(.now) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* All three side by side, with the question above them */
+  .scroll { overflow: visible; }
+  .ways table { display: block; min-width: 0; font-size: 0.9375rem; line-height: 1.4; }
+  .ways thead, .ways tbody { display: block; }
+  .ways thead { position: sticky; top: 0; background: var(--card); }
+  .ways tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 0.75rem; border-bottom: 1px solid var(--half); }
+  .ways thead td { display: none; }
+  .ways th, .ways td { width: auto !important; border: 0; padding: 0 0 0.6rem; overflow-wrap: break-word; }
+  .ways thead th { padding-top: 0.6rem; font-size: 1rem; }
+  .ways tbody th { grid-column: 1 / -1; padding: 0.6rem 0 0.2rem; }
+  .live .who { height: 25rem; }
+  .who > p:not(.keeps) { font-size: 0.9375rem; }
+  .radio { padding: 0.5rem; gap: 0; }
+  .stick { display: none; }
+  .who .screen { font-size: 0.6875rem; padding-inline: 0.2rem; }
+  .said li { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene, .scene * { transition: none; }
+  .cards i { animation: none; }
+}
