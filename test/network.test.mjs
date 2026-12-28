@@ -1,4 +1,4 @@
-// The whole server with a real SQLite database, a made-up mesh and a clock.
+// The network page's server with a real SQLite database, a made-up mesh and a clock.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -6,7 +6,7 @@ import { test } from "node:test";
 import worker from "../server/worker.js";
 import { view } from "../server/map.js";
 import { parse, save } from "../server/report.js";
-import { ask, check, choose } from "../server/watch.js";
+import { ask, check, choose } from "../server/alerts.js";
 
 const START = 500_000;
 const [A, B, C] = ["a309090909090909", "2f09090909090909", "7709090909090909"];
@@ -125,7 +125,7 @@ test("silent means much longer than usual, and only while someone listens", asyn
 function mailbox(db) {
   const sent = [];
   const env = { DB: db, ALERTS_FROM: "map@example.org", EMAIL: { send: async (m) => void sent.push(m) } };
-  const token = () => sent.at(-1).text.match(/watch#([0-9a-f]{40})/)[1];
+  const token = () => sent.at(-1).text.match(/alerts#([0-9a-f]{40})/)[1];
   return { env, sent, token };
 }
 
@@ -201,24 +201,24 @@ test("the front door", async () => {
   const env = { ...mailbox(database()).env, REPORTS: limit(true), SIGNUPS: limit(true) };
   const go = (path, body, headers = {}, e = env) =>
     worker.fetch(new Request(`https://map.example.org${path}`, body === undefined ? {} : { method: "POST", body, headers }), e);
-  assert.equal(await (await go("/report", report(hour(START)))).text(), "OK\n");
-  assert.equal((await go("/report", "x")).status, 400);
-  assert.equal((await go("/report", "x".repeat(600_000))).status, 413);
-  assert.equal((await go("/report", "x", {}, { ...env, REPORTS: limit(false) })).status, 429);
-  assert.equal((await go("/report")).status, 404);
-  const map = await go("/map.json");
+  assert.equal(await (await go("/api/report", report(hour(START)))).text(), "OK\n");
+  assert.equal((await go("/api/report", "x")).status, 400);
+  assert.equal((await go("/api/report", "x".repeat(600_000))).status, 413);
+  assert.equal((await go("/api/report", "x", {}, { ...env, REPORTS: limit(false) })).status, 429);
+  assert.equal((await go("/api/report")).status, 404);
+  const map = await go("/api/map");
   assert.equal((await map.json()).alerts, true);
   const body = JSON.stringify({ email: "a@b.cd", repeater: A });
   const ours = { Origin: "https://map.example.org" };
-  assert.equal((await go("/watch/ask", body)).status, 403);
-  assert.equal((await go("/watch/ask", body, { Origin: "https://evil.example" })).status, 403);
-  assert.equal((await go("/watch/ask", "{", ours)).status, 400);
-  assert.equal((await go("/watch/ask", "null", ours)).status, 200);
-  assert.equal((await go("/watch/ask", body, ours, { ...env, SIGNUPS: limit(false) })).status, 429);
-  assert.equal((await go("/watch/ask", body, ours, { ...env, ALERTS_FROM: "" })).status, 404);
+  assert.equal((await go("/api/alerts/ask", body)).status, 403);
+  assert.equal((await go("/api/alerts/ask", body, { Origin: "https://evil.example" })).status, 403);
+  assert.equal((await go("/api/alerts/ask", "{", ours)).status, 400);
+  assert.equal((await go("/api/alerts/ask", "null", ours)).status, 200);
+  assert.equal((await go("/api/alerts/ask", body, ours, { ...env, SIGNUPS: limit(false) })).status, 429);
+  assert.equal((await go("/api/alerts/ask", body, ours, { ...env, ALERTS_FROM: "" })).status, 404);
   const down = { ...env, DB: { ...env.DB, batch: async () => { throw new Error("down"); } } };
   const error = console.error;
   console.error = () => {};
-  assert.equal((await go("/report", report(hour(START)), {}, down)).status, 503);
+  assert.equal((await go("/api/report", report(hour(START)), {}, down)).status, 503);
   console.error = error;
 });

@@ -26,7 +26,7 @@ for (const [n, name] of ["Mill Hill", "Station Road", "Lake House"].entries()) {
     for (const [a, b, s] of links) if ((a.name !== "South pass" && b.name !== "South pass") || h < now - 20) { const c = Math.round(s * 200 * day * ears); if (c) text += `link ${a.id} ${b.id} ${c}\n`; }
   }
   for (const body of [text + ".\n", head + ".\n", head + ".\n"]) {
-    const r = await fetch(url + "/report", { method: "POST", body });
+    const r = await fetch(url + "/api/report", { method: "POST", body });
     console.log(name, r.status, (await r.text()).trim(), body.length, "bytes");
   }
 }

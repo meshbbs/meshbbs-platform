@@ -1,6 +1,11 @@
-# The MeshBBS map
+# The MeshBBS platform
 
-How MeshCore networks are doing, on an OpenStreetMap map: which links are in
+Tools that help [MeshCore](https://meshcore.io) networks grow, for the people who
+run them. The first one is the map.
+
+## The map
+
+How the networks are doing, on OpenStreetMap: which links are in
 use, which repeaters carry the most traffic, and which have gone silent. The
 numbers come from [MicroBBS](https://github.com/meshbbs/meshbbs-micro) boards
 whose owners joined.
@@ -8,7 +13,7 @@ whose owners joined.
 It shows no messages, no people and nobody's position. A repeater is where its
 own announcements say it is.
 
-## How it works
+### How it works
 
 - Every hour each board sends what its radio heard, as a few lines of text.
   [server/report.js](server/report.js) describes them.
@@ -30,7 +35,7 @@ It is a Cloudflare Worker with a D1 database. `server/` is the Worker and
 ## Try it
 
 ```sh
-wrangler d1 migrations apply meshbbs-map --local
+wrangler d1 migrations apply meshbbs --local
 wrangler dev --port 8787
 node tools/demo.mjs http://127.0.0.1:8787    # an invented mesh
 node --test 'test/*.test.mjs'
@@ -39,8 +44,8 @@ node --test 'test/*.test.mjs'
 ## Put it online
 
 ```sh
-wrangler d1 create meshbbs-map               # add the id to wrangler.jsonc
-wrangler d1 migrations apply meshbbs-map --remote
+wrangler d1 create meshbbs               # add the id to wrangler.jsonc
+wrangler d1 migrations apply meshbbs --remote
 wrangler deploy
 ```
 

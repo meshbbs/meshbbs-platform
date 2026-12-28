@@ -1,8 +1,9 @@
-// Files are served from public/. Only what isn't a file arrives here.
+// The platform's API. Files are served from public/, only the rest arrives here.
+// Boards in the field keep calling /api/report for years: never move it.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { LARGEST, parse, save } from "./report.js";
 import { view } from "./map.js";
-import { ask, check, choose } from "./watch.js";
+import { ask, check, choose } from "./alerts.js";
 
 const SAFE = { "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" };
 const say = (text, status = 200, more = {}) => new Response(text + "\n", { status, headers: { "Content-Type": "text/plain; charset=utf-8", ...SAFE, ...more } });
@@ -62,10 +63,10 @@ export default {
     const { pathname, origin } = new URL(request.url);
     const post = request.method === "POST";
     try {
-      if (pathname === "/map.json" && !post) return await show(env, now);
-      if (pathname === "/report" && post) return await report(request, env, now);
-      if (pathname === "/watch/ask" && post && env.ALERTS_FROM) return await form(request, env, (b) => ask(env, origin, b, now));
-      if (pathname === "/watch/choose" && post) return await form(request, env, (b) => choose(env.DB, b));
+      if (pathname === "/api/map" && !post) return await show(env, now);
+      if (pathname === "/api/report" && post) return await report(request, env, now);
+      if (pathname === "/api/alerts/ask" && post && env.ALERTS_FROM) return await form(request, env, (b) => ask(env, origin, b, now));
+      if (pathname === "/api/alerts/choose" && post) return await form(request, env, (b) => choose(env.DB, b));
       return say("There is nothing here.", 404);
     } catch (e) {
       console.error(JSON.stringify({ message: "failed", path: pathname, error: e instanceof Error ? e.message : String(e) }));

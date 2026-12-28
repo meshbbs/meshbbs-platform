@@ -172,7 +172,7 @@ function form(r) {
     send.disabled = true;
     said.textContent = "One moment.";
     try {
-      said.textContent = await (await fetch("/watch/ask", { method: "POST", body: JSON.stringify({ email: input.value, repeater: r.id }) })).text();
+      said.textContent = await (await fetch("/api/alerts/ask", { method: "POST", body: JSON.stringify({ email: input.value, repeater: r.id }) })).text();
     } catch {
       said.textContent = "The site can’t be reached. Check your connection and try again.";
     }
@@ -183,7 +183,7 @@ function form(r) {
 
 async function load(first) {
   try {
-    const r = await fetch("/map.json");
+    const r = await fetch("/api/map");
     if (!r.ok) throw new Error(r.status);
     data = await r.json();
     // Both directions of a link are one line

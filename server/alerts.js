@@ -41,9 +41,9 @@ export async function ask(env, site, { email, repeater }, now) {
   ]);
   await env.EMAIL.send({
     to: email,
-    from: { email: env.ALERTS_FROM, name: "MeshBBS map" },
+    from: { email: env.ALERTS_FROM, name: "MeshBBS" },
     subject: `Confirm: alerts about ${name}`,
-    text: `Someone, hopefully you, asked for an email when the MeshCore repeater "${name}" goes silent and when it comes back.\n\nYes, tell me:\n${site}/watch#${token}\n\nIf it wasn't you, do nothing and you won't hear from us about it. To never get email from this site again, open the link and choose that.\n`,
+    text: `Someone, hopefully you, asked for an email when the MeshCore repeater "${name}" goes silent and when it comes back.\n\nYes, tell me:\n${site}/alerts#${token}\n\nIf it wasn't you, do nothing and you won't hear from us about it. To never get email from MeshBBS again, open the link and choose that.\n`,
   });
   return sent;
 }
@@ -104,9 +104,9 @@ export async function check(env, site, now) {
     try {
       await env.EMAIL.send({
         to: w.email,
-        from: { email: env.ALERTS_FROM, name: "MeshBBS map" },
+        from: { email: env.ALERTS_FROM, name: "MeshBBS" },
         subject: gone ? `Silent: ${name}` : `Back: ${name}`,
-        text: `${text}\n\nThe map: ${site}/#${w.repeater}\nStop these emails: ${site}/watch#${token}\n`,
+        text: `${text}\n\nThe map: ${site}/map#${w.repeater}\nStop these emails: ${site}/alerts#${token}\n`,
       });
       await db.batch([db.prepare("UPDATE watches SET token = ?1, told = ?2 WHERE token = ?3").bind(await hash(token), gone ? w.hour : 0, w.token)]);
       sent++;

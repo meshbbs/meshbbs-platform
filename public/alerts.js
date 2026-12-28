@@ -6,7 +6,7 @@ for (const b of document.querySelectorAll("button")) {
   b.addEventListener("click", async () => {
     said.textContent = "One moment.";
     try {
-      const r = await fetch("/watch/choose", { method: "POST", body: JSON.stringify({ token: location.hash.slice(1), choice: b.dataset.choice }) });
+      const r = await fetch("/api/alerts/choose", { method: "POST", body: JSON.stringify({ token: location.hash.slice(1), choice: b.dataset.choice }) });
       said.textContent = await r.text();
       if (r.ok) document.querySelector("#choices").hidden = true;
     } catch {
