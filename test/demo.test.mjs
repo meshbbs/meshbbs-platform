@@ -50,11 +50,13 @@ test("nothing is lost when the power goes, and time does not go backwards", () =
   const w = world();
   w.ask("bob", "E before the storm");
   w.sim.cut();
-  w.sim.say(w.people.alice, "N");
+  assert.equal(w.ask("alice", "N"), "");
+  assert.equal(w.people.alice.messages.at(-1).state, "lost", "nobody confirms a message to a radio without power");
   w.clock.run(60_000);
   w.sim.power();
   w.clock.run(20_000);
-  assert.match(w.people.alice.messages.at(-1).text, /before the storm/);
+  assert.match(w.ask("alice", "N"), /before the storm/);
+  assert.equal(w.people.alice.messages.findLast((m) => m.mine).state, "delivered");
 });
 
 test("a message only counts as read once it arrives", () => {

@@ -8,8 +8,8 @@ const make = (tag, props = {}, ...children) => {
 };
 const plain = (n) => Math.round(n).toLocaleString("en-US");
 const ago = (hours) => (hours <= 1 ? "in the last hour" : hours < 48 ? `${hours} hours ago` : `${Math.round(hours / 24)} days ago`);
-const INK = "#1a35a0";
-const SPOT = "#ff5a1f";
+const INK = "#000";
+const SPOT = "#ffd21f";
 
 const map = L.map("map", { zoomControl: false, worldCopyJump: true }).setView([50, 15], 4);
 L.control.zoom({ position: "bottomright" }).addTo(map);
@@ -47,9 +47,9 @@ function draw(fit) {
     const size = 6 + 12 * Math.sqrt(r.packets / most);
     L.circleMarker(place(r), {
       radius: r.silent ? 9 : size,
-      color: r.silent ? SPOT : "#fff",
+      color: r.silent ? INK : "#fff",
       weight: r.silent ? 4 : 2,
-      fillColor: r.silent ? "#fff" : INK,
+      fillColor: r.silent ? SPOT : INK,
       fillOpacity: 1,
       opacity: 1,
     })

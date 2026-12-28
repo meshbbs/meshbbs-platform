@@ -90,6 +90,7 @@ export class Sim {
 
   cut() {
     this.board = null;
+    this.inbox = [];
     this.on("power", false);
   }
 
@@ -179,14 +180,15 @@ export class Sim {
     const time = from.last;
     const message = this.#show(from, { mine: true, text, state: "sending" });
     this.#send({ from, to: "board", what: "message", ms: airtime(packet(text)) }, () => {
-      if (!from.inRange) {
+      // Without power there is no radio either: they are the same thing
+      if (!from.inRange || !this.board) {
         message.state = "lost";
         return this.on("state", from, message);
       }
       this.inbox.push(Uint8Array.of(16, 32, 0, 0, ...from.key.slice(0, 6), 255, 0, ...u32(time), ...encoder.encode(text)));
       this.#tell(Uint8Array.of(0x83));
       this.#send({ from: "board", to: from, what: "receipt", ms: airtime(RECEIPT) }, () => {
-        message.state = from.inRange ? "delivered" : "lost";
+        message.state = from.inRange && this.board ? "delivered" : "lost";
         this.on("state", from, message);
       });
     });

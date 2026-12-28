@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual: MeshBBS</title>
+<meta name="description" content="What to write to a MeshBBS board, how to manage it from the MeshCore app, and how to add weather, a chatbot or your own commands.">
+<meta name="theme-color" content="#ffd21f">
+<link rel="preload" href="/font/sofia-head.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/copy.js"></script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="mark" href="/">MeshBBS</a>
+    <nav aria-label="Main">
+      <a href="/#try">See it in action</a>
+      <a href="/#versions">Versions</a>
+      <a href="/install">Install</a>
+      <a href="/manual">Manual</a>
+      <a href="/map">Map</a>
+      <a href="https://github.com/meshbbs">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="page">
+  <header>
+    <h1>Manual</h1>
+    <p>You use a board by sending it messages from the MeshCore app. In capitals or not, both work.</p>
+  </header>
+  <nav aria-label="On this page">
+    <ul>
+      <li><a href="#commands">For everyone</a></li>
+      <li><a href="#staff">For the people in charge</a></li>
+      <li><a href="#app">Manage it from the app</a></li>
+      <li><a href="#saving">When messages are saved</a></li>
+      <li><a href="#settings">MiniBBS settings</a></li>
+      <li><a href="#plugins">Commands of your own</a></li>
+      <li><a href="#chatbot">Hurtz, the chatbot</a></li>
+      <li><a href="#join">Join the map</a></li>
+      <li><a href="#trust">What you can rely on</a></li>
+    </ul>
+  </nav>
+  <article>
+<section id="commands">
+      <h2>For everyone</h2>
+      <table>
+        <tbody>
+        <tr><th scope="row">REGISTER name</th><td>Join</td></tr>
+        <tr><th scope="row">K</th><td>List rooms</td></tr>
+        <tr><th scope="row">C 3</th><td>Enter room 3</td></tr>
+        <tr><th scope="row">N</th><td>Read new messages</td></tr>
+        <tr><th scope="row">G</th><td>Go to the next room with something new</td></tr>
+        <tr><th scope="row">R</th><td>Read back. R 40 starts from number 40</td></tr>
+        <tr><th scope="row">E text</th><td>Post in this room</td></tr>
+        <tr><th scope="row">M</th><td>Open mail. There, E bob text writes to bob</td></tr>
+        <tr><th scope="row">D 12</th><td>Delete your message 12</td></tr>
+        <tr><th scope="row">MESH</th><td>What the radio hears: repeaters and hops</td></tr>
+        <tr><th scope="row">PING</th><td>Check that the board hears you</td></tr>
+      </tbody>
+      </table>
+      <p>MiniBBS has more, such as search. Send it <code>H</code>.</p>
+    </section>
+    <section id="staff">
+      <h2>For the people in charge</h2>
+      <p>The sysop runs the board, and can make other members aides.</p>
+      <table>
+        <tbody>
+        <tr><th scope="row">P</th><td>Who is waiting to join</td></tr>
+        <tr><th scope="row">V name</th><td>Let someone in, or back in</td></tr>
+        <tr><th scope="row">BAN name</th><td>Stop answering someone</td></tr>
+        <tr><th scope="row">D 12</th><td>Delete anyone’s post in a room</td></tr>
+        <tr><th scope="row">.A name</th><td>Make someone an aide (sysop only)</td></tr>
+        <tr><th scope="row">.C name</th><td>Create a room (sysop only)</td></tr>
+        <tr><th scope="row">.AD</th><td>Announce the board, so new people can find it (sysop only)</td></tr>
+        <tr><th scope="row">.UP</th><td>Get ready for an update over Wi-Fi (sysop only, XIAO ESP32-S3)</td></tr>
+      </tbody>
+      </table>
+    </section>
+    <section id="app">
+      <h2>Manage it from the app</h2>
+      <p>This is for NanoBBS and MicroBBS. The board shows up in the MeshCore app as a room. Log in to it with the admin password, and send these on its admin page.</p>
+      <table>
+        <tbody>
+          <tr><th scope="row">set name Hill board</th><td>Name the board</td></tr>
+          <tr><th scope="row">password …</th><td>Change the admin password</td></tr>
+          <tr><th scope="row">set guest.password …</th><td>Ask everybody for a password. Empty lets everybody in</td></tr>
+          <tr><th scope="row">advert</th><td>Announce the board, so new people can find it</td></tr>
+          <tr><th scope="row">get save</th><td>How often NanoBBS saves</td></tr>
+        </tbody>
+      </table>
+      <p><b>On a handheld,</b> the page “BBS” in the radio’s menu turns the board on and off, and shows the password.</p>
+      <p><b>On a repeater,</b> the board starts switched off and without a password. Send <code>bbs password</code> and a password of your choice on the repeater’s own admin page, or over USB. That turns it on too. Later, <code>bbs on</code> and <code>bbs off</code> do what they say, and it stays that way after a restart.</p>
+    </section>
+    <section id="saving">
+      <h2>When messages are saved</h2>
+      <p>MicroBBS and MiniBBS save every message at once. NanoBBS waits. A storage chip wears out a little with every save, and in a handheld your contacts are on the same chip.</p>
+      <p>So NanoBBS saves once an hour while the battery is fine, and every 10 minutes when it’s low, below 3.5 volts. It also saves when you switch the radio off in its menu, and when someone deletes a message. You can change all three:</p>
+      <table>
+        <tbody>
+          <tr><th scope="row">set save 60</th><td>Minutes between saves. 0 saves every message at once</td></tr>
+          <tr><th scope="row">set save.low 10</th><td>Minutes between saves on a low battery</td></tr>
+          <tr><th scope="row">set save.volts 3.5</th><td>What counts as low</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="settings">
+      <h2>MiniBBS settings</h2>
+      <p>To change the name, the language or how the radio is connected, download <a href="https://github.com/meshbbs/meshbbs-micro/blob/main/config.example.toml">the example</a>, edit it, save it as <code>/etc/meshbbs/config.toml</code> and restart the board:</p>
+<pre>sudo systemctl restart microbbs</pre>
+    </section>
+    <section id="plugins">
+      <h2>Commands of your own</h2>
+      <p>MiniBBS can answer with any small program you give it. Someone sends <code>WEATHER Kraków</code>, the board runs your program with “Kraków” as its input, and what it prints goes back by radio. It can be written in any language, uses no memory while nobody asks, and can’t send anything unasked. Here is one that greets people:</p>
+<pre>#!/bin/sh
+read -r text
+echo "Hello $MESHBBS_USER, you said: $text"</pre>
+      <p>Save it on the Pi as <code>/usr/local/lib/meshbbs/hello</code>, make it executable with <code>chmod 755</code>, and add this to the settings:</p>
+<pre>[plugins.hello]
+run = "/usr/local/lib/meshbbs/hello"
+help = "HELLO &lt;text&gt;"</pre>
+      <p>A plugin can read everything the board can, so only add programs you trust. The <a href="https://github.com/meshbbs/meshbbs-micro#commands-of-your-own">instructions</a> have the details, and a weather plugin to start from.</p>
+    </section>
+    <section id="chatbot">
+      <h2>Hurtz, the chatbot</h2>
+      <p>To let your members write <code>HURTZ</code> and anything they like, put <a href="https://github.com/meshbbs/meshbbs-micro/releases/latest/download/chat">this file</a> on the Pi as <code>/usr/local/lib/meshbbs/chat</code>, make it executable with <code>chmod 755</code>, and add this to the settings:</p>
+<pre>[plugins.hurtz]
+run = "/usr/local/lib/meshbbs/chat"
+also = ["hertz"]
+help = "Write anything after it. An AI on the internet answers"
+seconds = 25
+messages = 1
+per_person = 6
+per_board = 30</pre>
+      <p>Don’t like the name? Change <code>hurtz</code> in the first line, and that’s what he’s called on your board. The last two lines limit the answers an hour.</p>
+      <p>Every answer fits in one radio message and goes only to the person who asked. The text of a question goes over the internet to an AI model at Cloudflare. The name of the person doesn’t, and we keep no questions or answers. It’s an AI, so don’t rely on what it says.</p>
+    </section>
+    <section id="join">
+      <h2>Join the map</h2>
+      <p><a href="/map">The map</a> shows which links of the mesh are in use, which repeaters are busiest and which have gone silent. It’s made from what boards hear, so every board that joins makes it better. Add this to the MiniBBS settings, with your own names, and restart the board:</p>
+<pre>[publish]
+name = "Mill Hill"
+area = "Kraków, Poland"</pre>
+      <p>Every hour the board then sends how many packets it heard and which repeaters and links they used. It never sends messages, people or their positions. A board shows up after its third report. To see exactly what is sent, or to leave and delete everything:</p>
+<pre>sudo -u meshbbs microbbs publish show
+sudo -u meshbbs microbbs publish delete</pre>
+    </section>
+    <section id="trust">
+      <h2>What you can rely on</h2>
+      <h3>It leaves the channel to people</h3>
+      <p>The board transmits only to answer someone, and for at most 180 seconds in any hour.</p>
+      <h3>It works when the internet doesn’t</h3>
+      <p>NanoBBS and MicroBBS never connect to it. MiniBBS does only if you join the map or add a command that needs it.</p>
+      <h3>Strange messages don’t stop it</h3>
+      <p>The board inside a radio is only built if the compiler can rule out that its own program gives up on some input. That says nothing about MeshCore’s firmware around it.</p>
+      <h3>Private mail is private from other members, not from the owner</h3>
+      <p>It’s stored unencrypted, so whoever holds the Pi or the radio could read it. Don’t send secrets.</p>
+      <h3>Deleted means deleted</h3>
+      <p>The text is overwritten at once. Older backups may still have it, and a memory card or storage chip can keep traces for a while.</p>
+    </section>
+  </article>
+</main>
+<footer class="foot">
+  <div>
+    <p>MeshBBS is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL 3.0</a>, and <a href="https://github.com/meshbbs">all of it is on GitHub</a>. It’s an independent project and not part of MeshCore, whose firmware it builds on (MIT license).</p>
+    <p>The typeface is Sofia Sans, under the <a href="/font/OFL.txt">Open Font License</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
