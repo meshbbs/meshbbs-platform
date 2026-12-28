@@ -28,12 +28,8 @@ if (!calm.matches) {
 }
 
 const stage = $("#stage");
-const CHIPS = { bob: ["M", "N", "K", "E Hello everyone!", "H"], alice: ["M", "N", "P", "V kasia", "H"] };
-const HINTS = {
-  bob: "Bob is a member of the board. M opens his mail, and N shows what’s new.",
-  alice: "Alice runs the board. M opens her mail, and E writes.",
-};
-const STATES = { sending: "Sending", delivered: "Delivered", lost: "Not delivered" };
+const STATES = { sending: "Sending", delivered: "Delivered ✓", lost: "Failed" };
+const BOARD = "Hill board";
 
 let compiling;
 let sim;
@@ -124,6 +120,19 @@ function range(who, on) {
   $("label input", phone).checked = on;
 }
 
+// The app: a list of contacts, a room to log in to, and the room itself
+const screen = (who, name) => ($(`.phone[data-who=${who}] .app`).dataset.screen = name);
+const inside = { bob: false, alice: false };
+
+function enter(who) {
+  inside[who] = true;
+  screen(who, "talk");
+}
+function write(input, text) {
+  input.value = text;
+  $("small", input.form).textContent = `${text.length}/150`;
+}
+
 async function start() {
   const compiled = await compiling;
   sim?.cut();
@@ -137,39 +146,54 @@ async function start() {
     const phone = $(`.phone[data-who=${who}]`);
     person.messages.length = 0;
     chats.set(person, $(".chat", phone));
-    $(".chat", phone).replaceChildren(make("li", { className: "hint", textContent: HINTS[who] }));
-    $("form", phone).reset();
+    $(".chat", phone).replaceChildren();
+    const input = $("input[name]", phone);
+    write(input, "");
     range(who, true);
-    const say = (text) => {
+    inside[who] = false;
+    screen(who, "list");
+    const mine = (then) => (e) => {
+      e?.preventDefault();
       stop();
       step(TOUR.length - 1);
+      then();
+    };
+    const say = (text) => {
+      enter(who);
       if (text.trim()) sim.say(person, text.trim());
     };
-    $("form", phone).onsubmit = (e) => {
-      e.preventDefault();
-      const { value } = e.target.text;
-      e.target.reset();
+    $(".write", phone).onsubmit = mine(() => {
+      const { value } = input;
+      write(input, "");
       say(value);
-    };
-    $("input[name]", phone).onfocus = stop;
+    });
+    input.onfocus = stop;
+    input.oninput = () => write(input, input.value);
+    $("button.contact", phone).onclick = mine(() => screen(who, inside[who] ? "talk" : "login"));
+    $(".login", phone).onsubmit = mine(() => enter(who));
+    for (const b of phone.querySelectorAll(".back")) b.onclick = mine(() => screen(who, "list"));
+    for (const b of phone.querySelectorAll("[data-say]")) b.onclick = mine(() => say(b.dataset.say));
     $("label input", phone).onchange = (e) => {
       const { checked } = e.target;
       stop();
       range(who, checked);
     };
-    $(".chips", phone).replaceChildren(...CHIPS[who].map((c) => make("button", { type: "button", textContent: c, onclick: () => say(c) })));
   }
   const on = {
     message(who, m) {
       const chat = chats.get(who);
       if (!chat) return;
-      m.row = make("li", { className: m.mine ? "mine" : "", textContent: m.text.trimEnd() });
+      m.row = make("li", { className: m.mine ? "mine" : "" });
+      if (!m.mine) m.row.append(make("b", { textContent: BOARD }));
+      m.row.append(make("span", { textContent: m.text.trimEnd() }));
       if (m.mine) m.row.append(make("small", { textContent: STATES[m.state] }));
       chat.append(m.row);
       chat.scrollTop = chat.scrollHeight;
     },
     state(who, m) {
-      if (m.row) $("small", m.row).textContent = STATES[m.state];
+      if (!m.row) return;
+      $("small", m.row).textContent = STATES[m.state];
+      m.row.classList.toggle("lost", m.state === "lost");
     },
     air(t) {
       const who = t.from?.name ? t.from.name.toLowerCase() : t.from;
@@ -199,7 +223,7 @@ function stop() {
   // It may have stopped halfway through something
   for (const who of ["bob", "alice"]) range(who, true);
   if (!sim.board) sim.power();
-  for (const f of stage.querySelectorAll("form")) if (!f.contains(document.activeElement)) f.reset();
+  for (const input of stage.querySelectorAll("input[name]")) if (input !== document.activeElement) write(input, "");
   $("#play").textContent = "Play it again";
 }
 
@@ -211,6 +235,21 @@ const acts = {
     range(who, on);
     return pause(900);
   },
+  async open(mine, who) {
+    show(who);
+    const app = $(`.phone[data-who=${who}] .app`);
+    for (const [name, target, look] of [["list", "button.contact", 900], ["login", ".login > button", 1200]]) {
+      screen(who, name);
+      await pause(look);
+      if (turn !== mine) return;
+      $(target, app).classList.add("press");
+      await pause(350);
+      $(target, app).classList.remove("press");
+      if (turn !== mine) return;
+    }
+    enter(who);
+    await pause(700);
+  },
   async power(_, on) {
     on ? sim.power() : sim.cut();
   },
@@ -219,13 +258,13 @@ const acts = {
     const input = $(`.phone[data-who=${who}] input[name]`);
     show(who);
     for (let i = 1; i <= text.length && !calm.matches; i++) {
-      input.value = text.slice(0, i);
+      write(input, text.slice(0, i));
       await pause(text.length > 6 ? 28 : 160);
       if (turn !== mine) return;
     }
     await pause(250);
     if (turn !== mine) return;
-    input.value = "";
+    write(input, "");
     const before = person.messages.length;
     const answered = () => person.messages.slice(before).find((m) => !m.mine);
     sim.say(person, text);

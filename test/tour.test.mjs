@@ -13,6 +13,7 @@ test("the tour works out", () => {
   const clock = new VirtualClock();
   let ahead = 0;
   let promises = 0;
+  const inside = new Set();
   const sim = new Sim({ module, disk, clock, unix: () => 1_800_000_000 + ahead + Math.floor(clock.now() / 1000), people: Object.values(people) });
   for (const { says, does } of TOUR) {
     for (const [act, a, b, promise] of does) {
@@ -20,8 +21,11 @@ test("the tour works out", () => {
       else if (act === "later") ahead += a * 3600;
       else if (act === "range") people[a].inRange = b;
       else if (act === "power") a ? sim.power() : sim.cut();
-      else if (act === "say") {
+      else if (act === "open") {
         assert.ok(sim.board && people[a].inRange, says);
+        inside.add(a);
+      } else if (act === "say") {
+        assert.ok(sim.board && people[a].inRange && inside.has(a), says);
         const before = people[a].messages.length;
         sim.say(people[a], b);
         clock.run(15_000);

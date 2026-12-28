@@ -4,13 +4,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 export const TOUR = [
-  {
-    says: "Bob is out of range. Alice writes to him anyway.",
-    does: [["range", "bob", false], ["say", "alice", "M"], ["say", "alice", "E bob Soup is on at six. Come over!", /Sent|Posted/]],
-  },
-  { says: "Somebody pulls the plug, and puts it back. The message is on the storage chip.", does: [["power", false], ["wait", 2500], ["power", true], ["wait", 1200]] },
-  { says: "Three hours later, Bob is back. He asks for his mail.", does: [["later", 3], ["range", "bob", true], ["say", "bob", "M", /3h: Soup is on at six/]] },
-  { says: "He answers. Alice has left in the meantime, and it doesn’t matter.", does: [["range", "alice", false], ["say", "bob", "E alice On my way, with bread.", /Sent|Posted/]] },
-  { says: "Rooms are for everybody. Bob goes to the first one and reads what’s new.", does: [["say", "bob", "C 1"], ["say", "bob", "N", /water tower/]] },
-  { says: "Your turn. Write from either phone, or pull the plug yourself.", does: [["range", "alice", true]] },
+  { says: "In the MeshCore app, the board is a room. Alice opens it and logs in.", does: [["range", "bob", false], ["open", "alice"]] },
+  { says: "She writes something for everyone. E puts it on the board.", does: [["say", "alice", "E Soup is on at six. Come over!", /Posted/]] },
+  { says: "M is for private mail. This one is only for Bob, who is out of range.", does: [["say", "alice", "M"], ["say", "alice", "E bob Bring your own spoon.", /Posted/]] },
+  { says: "The power fails and comes back. The board has it all on its storage chip.", does: [["power", false], ["wait", 2500], ["power", true], ["wait", 1200]] },
+  { says: "Three hours later, Bob is back. N shows him what he missed.", does: [["later", 3], ["range", "bob", true], ["open", "bob"], ["say", "bob", "N", /3h: Soup is on at six/]] },
+  { says: "And M has his mail. He didn’t miss a thing.", does: [["say", "bob", "M", /3h: Bring your own spoon/]] },
+  { says: "Your turn. Write from either phone, or pull the plug yourself.", does: [] },
 ];

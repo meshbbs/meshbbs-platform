@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MeshBBS: messages that wait on your MeshCore mesh</title>
-<meta name="description" content="MeshCore gives up on a message after about two minutes. MeshBBS keeps it until your friend is back in range. It runs inside a repeater, a handheld or on a Raspberry Pi.">
+<title>MeshBBS: don’t miss a message on your MeshCore mesh</title>
+<meta name="description" content="Bulletin boards for MeshCore. Posts and private mail wait on the board until you’re back in range. Runs inside a repeater or a handheld, or on a Raspberry Pi.">
 <meta name="theme-color" content="#ffd21f">
 <link rel="preload" href="/font/sofia-head.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -26,17 +26,28 @@
   </div>
 </header>
 <main id="top">
-<svg class="defs" aria-hidden="true"><symbol id="chirp" viewBox="-1 -1 62 32" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 30L6 0M6 30L12 0M12 30L18 0M18 30L24 0M24 30L30 0M30 9.0L31.8 0M31.8 30L36 9.0M36 24.0L40.8 0M40.8 30L42 24.0M42 13.5L44.7 0M44.7 30L48 13.5M48 19.5L51.9 0M51.9 30L54 19.5M54 4.5L54.9 0M54.9 30L60 4.5"/></symbol></svg>
+<svg class="defs" aria-hidden="true"><symbol id="chirp" viewBox="-1 -1 62 32" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 30L6 0M6 30L12 0M12 30L18 0M18 30L24 0M24 30L30 0M30 9.0L31.8 0M31.8 30L36 9.0M36 24.0L40.8 0M40.8 30L42 24.0M42 13.5L44.7 0M44.7 30L48 13.5M48 19.5L51.9 0M51.9 30L54 19.5M54 4.5L54.9 0M54.9 30L60 4.5"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-6.500 8-6.500s8 2.100 8 6.500z"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="8.500" cy="8.500" r="3.200"/><circle cx="16.500" cy="9" r="2.600"/><path d="M2 19c0-3.600 2.900-5.400 6.500-5.400S15 15.400 15 19zM16.300 19c0-2.200-.7-3.900-1.900-5.100.7-.2 1.400-.3 2.100-.3 3 0 5.500 1.500 5.500 5.400z"/></symbol>
+<symbol id="tower" viewBox="0 0 24 24"><path d="M12 9.500 8.500 21h7zM10.700 14h2.600M9.700 17.500h4.600M8.600 10.400a4.500 4.500 0 1 1 6.800 0M5.700 12.800a8.300 8.300 0 1 1 12.600 0" fill="none" stroke="currentColor" stroke-width="1.800"/><circle cx="12" cy="7.500" r="1.700"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.200"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M3 20.500 21.500 12 3 3.500V10l12 2-12 2z"/></symbol>
+</svg>
 
 <section class="hero">
   <div>
-    <h1>MeshCore gives up on your message in about two minutes.</h1>
+    <h1>MeshBBS makes sure you don’t miss a message.</h1>
     <div class="lead">
-      <p>If your friend is out of range or switched off just then, they never hear about it. <b>MeshBBS is a bulletin board on your mesh. You leave the message there, and your friend picks it up when they’re back.</b></p>
-      <p class="go"><a class="button" href="#try">See it in action</a> <a href="#versions">Find the one for your radio</a></p>
+      <p><b>It’s a bulletin board on your mesh. Posts in its rooms and your private mail wait there until you’re back in range,</b> an hour later or a week later. MeshCore alone gives up on a message in about two minutes.</p>
+      <p class="go"><a class="button" href="#try">See it in action</a> <a href="#radios">Does it run on my radio?</a></p>
     </div>
 
-    <figure class="strip" id="strip" aria-label="Alice writes to Bob, who is out of range. MeshCore alone tries eight times in 1 minute 47 seconds and gives up. When Bob is back three hours later, nobody tells him. Left on a MeshBBS board, the message waits all that time, and Bob reads it.">
+    <figure class="strip" id="strip" aria-label="Alice writes something while Bob is out of range. Left on a MeshBBS board, it waits, and Bob reads it when he is back three hours later. Sent with MeshCore alone, it’s tried eight times in 1 minute 47 seconds and then given up. When Bob is back, nobody tells him.">
+      <div class="lane kept">
+        <h2>Left on a MeshBBS board</h2>
+        <div class="wait" aria-hidden="true"><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><p>Soup is on at six. Come over, and bring your own spoon this time.</p><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg></div>
+        <p class="later">Bob is back. <span>He opens the board, and reads it.</span></p>
+      </div>
       <div class="lane alone">
         <h2>Sent with MeshCore alone</h2>
         <ol class="tries" aria-hidden="true">
@@ -52,11 +63,6 @@
         </ol>
         <p class="later">Bob is back. <span>Nobody tells him.</span></p>
       </div>
-      <div class="lane kept">
-        <h2>Left on a MeshBBS board</h2>
-        <div class="wait" aria-hidden="true"><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><p>Soup is on at six. Come over, and bring your own spoon this time.</p><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg></div>
-        <p class="later">Bob is back. <span>He asks the board, and reads it.</span></p>
-      </div>
       <p class="hours" aria-hidden="true">3 hours later</p>
     </figure>
   </div>
@@ -65,7 +71,7 @@
 <section class="why" id="why">
   <div>
     <div>
-      <h2>Eight tries, then silence</h2>
+      <h2>MeshCore alone: eight tries, then silence</h2>
       <p>The MeshCore app sends a message up to eight times in all: four times along the route it knows, then four times to the whole mesh. The longer the message, the longer it waits for an answer in between.</p>
       <p>On a channel there is only one try, and nothing tells you whether anyone heard it.</p>
     </div>
@@ -84,14 +90,30 @@
 <section class="action" id="try">
   <div>
     <h2>See it in action</h2>
-    <p>This is the real program that goes into the radios, running in your browser. Only the radio waves are simulated, and every message takes as long as it does on the air. Nothing you type leaves this page.</p>
+    <p>You use the board from the MeshCore app you already have. This is the real program from the radios, running in your browser: it writes the answers, and every message takes as long as it does on the air. The phones are drawn after the app. Nothing you type leaves this page.</p>
     <div class="stage" id="stage" data-on="alice">
       <p class="tabs"><button type="button" data-show="bob">Bob</button><button type="button" data-show="alice">Alice</button></p>
       <section class="phone" data-who="bob" aria-label="Bob’s phone">
         <header><h3>Bob</h3><label><input type="checkbox" checked> In range</label></header>
-        <ol class="chat" aria-live="polite"></ol>
-        <div class="chips"></div>
-        <form><input name="text" autocomplete="off" maxlength="140" aria-label="Message from Bob to the board" placeholder="Message the board"><button>Send</button></form>
+        <div class="app" data-screen="list">
+          <div class="list">
+            <div class="bar"><div><b>MeshCore</b><small>Bob</small></div></div>
+            <button type="button" class="contact"><i class="face room"><svg aria-hidden="true"><use href="#people"/></svg></i><span><b>Hill board</b><small>Room</small></span></button>
+            <p class="contact"><i class="face"><svg aria-hidden="true"><use href="#person"/></svg></i><span><b>Alice</b><small>Contact</small></span></p>
+            <p class="contact"><i class="face"><svg aria-hidden="true"><use href="#tower"/></svg></i><span><b>Water tower</b><small>Repeater</small></span></p>
+          </div>
+          <form class="login">
+            <div class="bar"><button type="button" class="back" aria-label="Back"><svg aria-hidden="true"><use href="#back"/></svg></button><div><b>Hill board</b><small>Room</small></div></div>
+            <p>Password <span aria-hidden="true">••••••</span></p>
+            <button>Log in</button>
+          </form>
+          <div class="talk">
+            <div class="bar"><button type="button" class="back" aria-label="Back"><svg aria-hidden="true"><use href="#back"/></svg></button><i class="face room"><svg aria-hidden="true"><use href="#people"/></svg></i><div><b>Hill board</b><small>Room</small></div></div>
+            <ol class="chat" aria-live="polite"></ol>
+            <form class="write"><input name="text" autocomplete="off" maxlength="150" aria-label="Message from Bob to the board" placeholder="Send a message…"><button aria-label="Send"><svg aria-hidden="true"><use href="#send"/></svg></button><small>0/150</small></form>
+          </div>
+        </div>
+        <div class="chips"><button type="button" data-say="N"><b>N</b> What’s new</button><button type="button" data-say="M"><b>M</b> My mail</button><button type="button" data-say="E Hello everyone!"><b>E Hello everyone!</b> </button></div>
       </section>
       <div class="guide">
         <div aria-live="polite">
@@ -102,9 +124,25 @@
       </div>
       <section class="phone" data-who="alice" aria-label="Alice’s phone">
         <header><h3>Alice</h3><label><input type="checkbox" checked> In range</label></header>
-        <ol class="chat" aria-live="polite"></ol>
-        <div class="chips"></div>
-        <form><input name="text" autocomplete="off" maxlength="140" aria-label="Message from Alice to the board" placeholder="Message the board"><button>Send</button></form>
+        <div class="app" data-screen="list">
+          <div class="list">
+            <div class="bar"><div><b>MeshCore</b><small>Alice</small></div></div>
+            <button type="button" class="contact"><i class="face room"><svg aria-hidden="true"><use href="#people"/></svg></i><span><b>Hill board</b><small>Room</small></span></button>
+            <p class="contact"><i class="face"><svg aria-hidden="true"><use href="#person"/></svg></i><span><b>Bob</b><small>Contact</small></span></p>
+            <p class="contact"><i class="face"><svg aria-hidden="true"><use href="#tower"/></svg></i><span><b>Water tower</b><small>Repeater</small></span></p>
+          </div>
+          <form class="login">
+            <div class="bar"><button type="button" class="back" aria-label="Back"><svg aria-hidden="true"><use href="#back"/></svg></button><div><b>Hill board</b><small>Room</small></div></div>
+            <p>Password <span aria-hidden="true">••••••</span></p>
+            <button>Log in</button>
+          </form>
+          <div class="talk">
+            <div class="bar"><button type="button" class="back" aria-label="Back"><svg aria-hidden="true"><use href="#back"/></svg></button><i class="face room"><svg aria-hidden="true"><use href="#people"/></svg></i><div><b>Hill board</b><small>Room</small></div></div>
+            <ol class="chat" aria-live="polite"></ol>
+            <form class="write"><input name="text" autocomplete="off" maxlength="150" aria-label="Message from Alice to the board" placeholder="Send a message…"><button aria-label="Send"><svg aria-hidden="true"><use href="#send"/></svg></button><small>0/150</small></form>
+          </div>
+        </div>
+        <div class="chips"><button type="button" data-say="N"><b>N</b> What’s new</button><button type="button" data-say="M"><b>M</b> My mail</button><button type="button" data-say="P"><b>P</b> Who wants to join</button><button type="button" data-say="V kasia"><b>V kasia</b> Let her in</button></div>
       </section>
       <figure class="air">
         <canvas id="air" role="img" aria-label="What is on the air right now: a burst of rising lines for every transmission"></canvas>
@@ -115,15 +153,18 @@
   </div>
 </section>
 
-<section class="get" id="get">
+<section class="get" id="radios">
   <div>
-    <h2>Can I use it today?</h2>
-    <ul>
-      <li><b>A Raspberry Pi and any MeshCore radio</b> <span>Yes. <a href="/install#pi">Install MiniBBS</a></span></li>
-      <li><b>A XIAO ESP32-S3 with Wio-SX1262</b> <span>Yes. <a href="/install#xiao">Install an earlier version</a></span></li>
-      <li><b>A Wio Tracker L1 Pro, or a repeater with an nRF52840</b> <span>Not yet. <a href="https://github.com/meshbbs/meshbbs-firmware">Follow the tests on GitHub</a></span></li>
-    </ul>
-    <p>So far all of it has only met simulated radios. If you’re among the first to try it on real ones, <a href="https://github.com/meshbbs">tell us how it went</a>.</p>
+    <h2>Does it run on my radio?</h2>
+    <table>
+      <thead><tr><th scope="col">Chips</th><th scope="col">For example</th><th scope="col">Today</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">nRF52840 <span>with SX1262</span></th><td><b>Handhelds:</b> Seeed Wio Tracker L1 and L1 Pro<br><b>Repeaters:</b> Seeed SenseCAP Solar Node P1 and P1 Pro, XIAO nRF52840 with Wio-SX1262</td><td><b>In testing.</b> It’s built and works in a simulation, but hasn’t run on a real radio yet. <a href="https://github.com/meshbbs/meshbbs-firmware">Follow the tests</a></td></tr>
+        <tr><th scope="row">ESP32-S3 <span>with SX1262</span></th><td><b>Repeaters:</b> Seeed XIAO ESP32-S3 with Wio-SX1262</td><td><b>Yes,</b> with an earlier version. <a href="/install#xiao">Install it</a></td></tr>
+        <tr><th scope="row">Raspberry Pi <span>BCM2835 to BCM2712, RP3A0</span></th><td>Pi Zero, Zero 2 W, 3, 4 and 5, with any MeshCore radio on USB</td><td><b>Yes.</b> <a href="/install#pi">Install MiniBBS</a></td></tr>
+      </tbody>
+    </table>
+    <p><b>The same chips in another radio?</b> Then it’s possible, but it needs a file of its own, because every radio is wired differently. The RAK WisMesh Pocket V3 is next. Others with an nRF52840 are the RAK4631, Heltec T114 and LilyGO T-Echo, and with an ESP32-S3 the Heltec V3 and LilyGO T-Deck. <a href="https://github.com/meshbbs/meshbbs-nano/issues/new?title=Please%20support%20...">Tell us which one you have.</a></p>
   </div>
 </section>
 
@@ -143,7 +184,7 @@
         <table class="chips-table">
           <thead><tr><th scope="col">Chips</th><th scope="col">Radio</th><th scope="col">Status</th></tr></thead>
           <tbody>
-            <tr><th scope="row">nRF52840<br>SX1262</th><td>Seeed XIAO nRF52840 with Wio-SX1262<br>SenseCAP Solar Node P1 Pro</td><td>Simulation only, no download yet</td></tr>
+            <tr><th scope="row">nRF52840<br>SX1262</th><td>Seeed XIAO nRF52840 with Wio-SX1262<br>SenseCAP Solar Node P1 and P1 Pro</td><td>Simulation only, no download yet</td></tr>
             <tr><th scope="row">ESP32-S3<br>SX1262</th><td>Seeed XIAO ESP32-S3 with Wio-SX1262</td><td><a href="/install#xiao">Install now</a>: an earlier version, which needs the radio to itself</td></tr>
           </tbody>
         </table>
@@ -158,7 +199,7 @@
         <table class="chips-table">
           <thead><tr><th scope="col">Chips</th><th scope="col">Radio</th><th scope="col">Status</th></tr></thead>
           <tbody>
-            <tr><th scope="row">nRF52840<br>SX1262</th><td>Seeed Wio Tracker L1 Pro</td><td>Simulation only, no download yet</td></tr>
+            <tr><th scope="row">nRF52840<br>SX1262</th><td>Seeed Wio Tracker L1 and L1 Pro</td><td>Simulation only, no download yet</td></tr>
             <tr><th scope="row">nRF52840<br>SX1262</th><td>RAK WisMesh Pocket V3</td><td>Planned</td></tr>
           </tbody>
         </table>
@@ -242,6 +283,26 @@
     </table>
     <h3>What about MeshCore’s own room servers?</h3>
     <p>They keep messages too: the last 32 posts of one room, until the next restart, usually on a radio of their own. If that’s all you need, use one. MeshBBS is for more than one room, private mail, and messages that are still there after a power cut.</p>
+  </div>
+</section>
+
+<section class="help" id="help">
+  <div>
+    <h2>Want to help the project?</h2>
+    <ul>
+      <li>
+        <div><h3>Give us a star on GitHub</h3><p>That’s how other people find it.</p></div>
+        <a class="button" href="https://github.com/meshbbs/meshbbs-nano"><span aria-hidden="true">★</span> Star MeshBBS</a>
+      </li>
+      <li>
+        <div><h3>Open a pull request</h3><p>A version for <a href="https://github.com/meshbbs/meshbbs-firmware/tree/bbs/variants/meshbbs">your radio</a>, a <a href="https://github.com/meshbbs/meshbbs-micro#commands-of-your-own">command</a> for the Pi, a translation, or a better sentence on this page.</p></div>
+        <a class="button" href="https://github.com/meshbbs">See the code</a>
+      </li>
+      <li>
+        <div><h3>Tell us when your board is up</h3><p>So far MeshBBS has only met simulated radios. If yours runs on a real one, that’s news: which radio, where, and what went wrong on the way.</p></div>
+        <a class="button" href="https://github.com/meshbbs/meshbbs-nano/issues/new?title=It%20works%20on%20...&amp;body=Radio%20or%20Raspberry%20Pi%3A%20%0AWhich%20MeshBBS%20and%20version%3A%20%0AWhere%20(country%20or%20area)%3A%20%0AWhat%20works%3A%20%0AWhat%20went%20wrong%20on%20the%20way%3A%20%0A">Report a working board</a>
+      </li>
+    </ul>
   </div>
 </section>
 </main>
