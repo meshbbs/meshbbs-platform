@@ -39,8 +39,9 @@ img { display: block; width: 100%; height: auto; }
 
 /* Top */
 .top { background: var(--yellow); }
-.top > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 2rem; padding-block: 1.1rem; }
-.mark { font-family: Head, sans-serif; font-weight: 900; font-size: 1.6rem; letter-spacing: -0.02em; text-decoration: none; }
+.top > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 2rem; padding-block: 0.9rem; }
+.mark { display: inline-flex; align-items: center; gap: 0.55rem; font-family: Head, sans-serif; font-weight: 900; font-size: 1.6rem; letter-spacing: -0.02em; text-decoration: none; }
+.mark::before { content: ""; width: 2.5rem; height: 2.5rem; background: url(/icon.svg) center / contain no-repeat; }
 .top nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.6rem; }
 .top nav a { text-decoration: none; font-weight: 600; }
 .top a:hover { background: none; text-decoration: underline; text-decoration-thickness: 0.15em; }
