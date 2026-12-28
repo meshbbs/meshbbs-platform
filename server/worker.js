@@ -1,9 +1,11 @@
 // The platform's API. Files are served from public/, only the rest arrives here.
-// Boards in the field keep calling /api/report for years: never move it.
+// Boards in the field keep calling /api/report and /api/chat for years: never
+// move them.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { LARGEST, parse, save } from "./report.js";
 import { view } from "./map.js";
 import { ask, check, choose } from "./alerts.js";
+import { answer, called, forget } from "./chat.js";
 
 const SAFE = { "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" };
 const say = (text, status = 200, more = {}) => new Response(text + "\n", { status, headers: { "Content-Type": "text/plain; charset=utf-8", ...SAFE, ...more } });
@@ -31,6 +33,12 @@ async function report(request, env, now) {
   if (!r) return say("Not a report", 400);
   await save(env.DB, r, now);
   return say("OK");
+}
+
+async function chat(request, env, now) {
+  const text = await read(request, 2000);
+  if (text === null) return say("Too long", 413);
+  return say(await answer(env, text, from(request).key, /^pl/i.test(request.headers.get("Accept-Language") ?? ""), now, called(request.headers.get("X-Name"))));
 }
 
 async function form(request, env, act) {
@@ -65,6 +73,7 @@ export default {
     try {
       if (pathname === "/api/map" && !post) return await show(env, now);
       if (pathname === "/api/report" && post) return await report(request, env, now);
+      if (pathname === "/api/chat" && post) return await chat(request, env, now);
       if (pathname === "/api/alerts/ask" && post && env.ALERTS_FROM) return await form(request, env, (b) => ask(env, origin, b, now));
       if (pathname === "/api/alerts/choose" && post) return await form(request, env, (b) => choose(env.DB, b));
       return say("There is nothing here.", 404);
@@ -75,6 +84,8 @@ export default {
   },
 
   async scheduled(event, env) {
-    if (env.ALERTS_FROM && env.SITE) await check(env, env.SITE, Math.floor(event.scheduledTime / 1000));
+    const now = Math.floor(event.scheduledTime / 1000);
+    await forget(env.DB, now);
+    if (env.ALERTS_FROM && env.SITE) await check(env, env.SITE, now);
   },
 };

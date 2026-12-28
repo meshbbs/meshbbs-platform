@@ -32,6 +32,24 @@ own announcements say it is.
 - A new board counts from its third report on. To hide one, set `hidden` to 1 in
   the `boards` table.
 
+## Hurtz
+
+A chatbot for boards: a radio operator who never came down from the tower. Each
+board can call him something else. Boards send a question to `/api/chat` and get one line of at most 140 bytes, because
+that is what fits in one radio message.
+
+- [server/chat.js](server/chat.js) cuts every answer to length itself,
+  whatever the model writes.
+- A separate, sober question to the model sorts out messages from people who may
+  be in danger. They get a fixed text with the emergency number, never a joke.
+  If the sorting fails, there is no answer.
+- `CHAT_DAILY` in `wrangler.jsonc` is the most it may use in a day, in
+  Cloudflare neurons. An answer takes about 20. One internet address gets 6
+  answers a minute and 60 a day.
+- No question or answer is stored or logged.
+
+## How it's built
+
 `public/nanobbs.wasm` and `public/get/` are built by meshbbs-nano, whose README
 says how.
 

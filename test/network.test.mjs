@@ -1,38 +1,15 @@
 // The network page's server with a real SQLite database, a made-up mesh and a clock.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import worker from "../server/worker.js";
 import { view } from "../server/map.js";
 import { parse, save } from "../server/report.js";
 import { ask, check, choose } from "../server/alerts.js";
+import { database } from "./database.mjs";
 
 const START = 500_000;
 const [A, B, C] = ["a309090909090909", "2f09090909090909", "7709090909090909"];
 const BOARD = "ab".repeat(16);
-
-/// The parts of Cloudflare's D1 that we use.
-function database() {
-  const db = new DatabaseSync(":memory:");
-  const dir = new URL("../migrations/", import.meta.url);
-  for (const f of readdirSync(dir).sort()) db.exec(readFileSync(new URL(f, dir), "utf8"));
-  return {
-    raw: db,
-    prepare: (sql) => ({ bind: (...values) => ({ sql, values }) }),
-    async batch(list) {
-      db.exec("BEGIN");
-      try {
-        const all = list.map(({ sql, values }) => ({ results: db.prepare(sql).all(Object.fromEntries(values.map((v, i) => [`?${i + 1}`, v]))) }));
-        db.exec("COMMIT");
-        return all;
-      } catch (e) {
-        db.exec("ROLLBACK");
-        throw e;
-      }
-    },
-  };
-}
 
 const NAMES = `repeater ${A} 50.06143 19.93700 Kopiec\nrepeater ${B} 50.10000 20.01000 Wieża 2\nrepeater ${C} - - Piwnica\n`;
 const hour = (at, { minutes = 60, packets = 800, heard = { [A]: 120, [B]: 90 }, links = [[A, B, 88]] } = {}) =>
@@ -206,6 +183,10 @@ test("the front door", async () => {
   assert.equal((await go("/api/report", "x".repeat(600_000))).status, 413);
   assert.equal((await go("/api/report", "x", {}, { ...env, REPORTS: limit(false) })).status, 429);
   assert.equal((await go("/api/report")).status, 404);
+  const chat = { ...env, CHATS: limit(false) };
+  assert.match(await (await go("/api/chat", "hi", { "Accept-Language": "pl" }, chat)).text(), /minutę\.\n$/);
+  assert.equal((await go("/api/chat", "x".repeat(3000), {}, chat)).status, 413);
+  assert.equal((await go("/api/chat", undefined, {}, chat)).status, 404);
   const map = await go("/api/map");
   assert.equal((await map.json()).alerts, true);
   const body = JSON.stringify({ email: "a@b.cd", repeater: A });

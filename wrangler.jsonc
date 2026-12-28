@@ -11,15 +11,19 @@
   "d1_databases": [{ "binding": "DB", "database_name": "meshbbs", "database_id": "75edfb9a-959b-4712-ac72-91ffa4bd8499", "migrations_dir": "migrations" }],
   "ratelimits": [
     { "name": "REPORTS", "namespace_id": "7301", "simple": { "limit": 10, "period": 60 } },
-    { "name": "SIGNUPS", "namespace_id": "7302", "simple": { "limit": 3, "period": 60 } }
+    { "name": "SIGNUPS", "namespace_id": "7302", "simple": { "limit": 3, "period": 60 } },
+    { "name": "CHATS", "namespace_id": "7303", "simple": { "limit": 6, "period": 60 } }
   ],
+  "ai": { "binding": "AI", "remote": true },
   // Reports arrive in the first minutes of every hour
   "triggers": { "crons": ["20 * * * *"] },
   // ALERTS_FROM has to be on a domain set up for Cloudflare Email Sending. Empty
   // it to turn alerts off.
   "send_email": [{ "name": "EMAIL" }],
   // SITE: the address of this site, for links in emails.
-  "vars": { "ALERTS_FROM": "alerts@meshbbs.org", "SITE": "https://meshbbs.org" },
+  // CHAT_DAILY: neurons a day for the chatbot, about 20 an answer. The account
+  // has 10,000 a day for free, for all its projects together. 0 turns it off.
+  "vars": { "ALERTS_FROM": "alerts@meshbbs.org", "SITE": "https://meshbbs.org", "CHAT_DAILY": "3000" },
   // Only errors we log ourselves. Not requests, since those contain people's
   // IP addresses and the secret links in emails.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } }

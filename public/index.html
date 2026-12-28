@@ -122,6 +122,7 @@
       <tr><th scope="row">Languages</th><td>English</td><td>English and Polish</td><td>English and Polish</td></tr>
       <tr><th scope="row">Automatic backups</th><td>No</td><td>Yes</td><td>Yes</td></tr>
       <tr><th scope="row">Weather</th><td>No</td><td>Yes, as an example to add</td><td>Yes</td></tr>
+      <tr><th scope="row">Hurtz, a chatbot</th><td>No</td><td>Yes, if you add it</td><td>Yes, if you add it</td></tr>
       <tr><th scope="row">Offline Wikipedia, web page</th><td>No</td><td>No</td><td>Yes</td></tr>
       <tr><th scope="row">Tested so far</th><td>In an ESP32 emulator, with a simulated radio. Not yet on a real board</td><td>On an emulated Pi Zero, with a simulated radio</td><td>Not built yet</td></tr>
     </tbody>
@@ -211,6 +212,18 @@ echo "Hello $MESHBBS_USER, you said: $text"</pre>
 run = "/usr/local/lib/meshbbs/hello"
 help = "HELLO &lt;text&gt;"</pre>
   <p>A plugin can read everything the board can, so only add programs you trust. The <a href="https://github.com/meshbbs/meshbbs-micro#commands-of-your-own">instructions</a> have the details, and a weather plugin to start from.</p>
+  <h4 id="chatbot">Someone to talk to</h4>
+  <p>Hurtz is a radio operator who never came down from the tower. Ask “Should I climb the tower in the rain?” and the answer might be: “Rain’s fine, it’s the lightning that climbs you.” To let your members write <code>HURTZ</code> and anything they like, put <a href="https://github.com/meshbbs/meshbbs-micro/releases/latest/download/chat">this file</a> on the Pi as <code>/usr/local/lib/meshbbs/chat</code>, make it executable with <code>chmod 755</code>, and add this to the settings:</p>
+<pre>[plugins.hurtz]
+run = "/usr/local/lib/meshbbs/chat"
+also = ["hertz"]
+help = "Write anything after it. An AI on the internet answers"
+seconds = 25
+messages = 1
+per_person = 6
+per_board = 30</pre>
+  <p>Don’t like the name? Change <code>hurtz</code> in the first line, and that’s what he’s called on your board.</p>
+  <p>Every answer fits in one radio message and goes only to the person who asked. The last two lines limit the answers an hour. The text of a question goes over the internet to an AI model at Cloudflare. The name of the person doesn’t, and we keep no questions or answers. It’s an AI, so don’t rely on what it says.</p>
 
   <h3 id="nano">NanoBBS</h3>
   <ol class="steps">
@@ -273,7 +286,7 @@ help = "HELLO &lt;text&gt;"</pre>
     <div><dt>It leaves the channel to people</dt><dd>It transmits only to answer someone, for at most 180 seconds in any hour.</dd></div>
     <div><dt>It works when the internet doesn’t</dt><dd>NanoBBS never connects to it. MicroBBS does only if you join the map or add a command that needs it.</dd></div>
     <div><dt>It keeps what matters</dt><dd>Pull the plug at any moment and everything already posted is still there.</dd></div>
-    <div><dt>Deleted means deleted</dt><dd>The text is overwritten on the disk. Older backups may still have it.</dd></div>
+    <div><dt>Deleted means deleted</dt><dd>The text is overwritten at once. Older backups may still have it, and a memory card or flash chip can keep traces for a while.</dd></div>
     <div><dt>The sysop can’t read your mail over the air</dt><dd>But it is stored unencrypted, so whoever holds the Pi or the radio could. Don’t send secrets.</dd></div>
   </dl>
 </section>
