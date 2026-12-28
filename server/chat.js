@@ -138,6 +138,8 @@ export async function danger(env, model, text) {
   return { help: /\bHELP\b/.test(words), cost };
 }
 
+/// What to say and what it cost. Without `said` the words were no use, but they
+/// were paid for all the same.
 async function think(env, model, text, polish, name) {
   const angle = ANGLES[Math.floor(Math.random() * ANGLES.length)];
   // Both at once, so nobody waits longer. If either fails, neither counts.
@@ -146,9 +148,9 @@ async function think(env, model, text, polish, name) {
   const [, kind, words] = /^\W*(HELP|CARE|FUN)\b\W*?:?([^]*)$/.exec(reply.words) ?? [];
   if (sorted.help || kind === "HELP") return { said: line("serious", polish), cost };
   const said = tidy(words, name);
-  // A flat refusal is no answer from him
-  if (!said || /^(I'm |I am )?sorry,? (but )?I (can't|cannot)|^I (can't|cannot) (help|assist|comply)/i.test(said)) throw new Error("no answer");
-  return { said, cost };
+  // A flat refusal is no answer from him, and the next model would only refuse too
+  const refused = /^(I'm |I am )?sorry,? (but )?I (can't|cannot)|^I (can't|cannot) (help|assist|comply)/i.test(said);
+  return { said: refused ? "" : said, refused, cost };
 }
 
 /// `question` is what someone typed, `ip` where their board is, `name` what he is
@@ -159,7 +161,7 @@ export async function answer(env, question, ip, polish, now, name = called()) {
   const sad = despair(text);
   if (sad) return line("serious", sad === 2);
   if (bytes(text) > QUESTION) return line("long", polish);
-  if (!(await env.CHATS.limit({ key: ip })).success) return line("fast", polish);
+  if (!(await env.CHATS.limit({ key: household(ip) })).success) return line("fast", polish);
 
   const db = env.DB;
   const day = Math.floor(now / 86400);
@@ -182,9 +184,11 @@ export async function answer(env, question, ip, polish, now, name = called()) {
     ]);
     if (!paid.results.length) return line("asleep", polish);
     try {
-      const { said, cost } = await think(env, model, text, polish || /[ąćęłńśźż]/i.test(text), name);
+      const { said, refused, cost } = await think(env, model, text, polish || /[ąćęłńśźż]/i.test(text), name);
       await db.batch([db.prepare("UPDATE chat_days SET neurons = neurons - ?2 WHERE day = ?1").bind(day, DEAREST - (cost || DEAREST))]);
-      return said;
+      if (said) return said;
+      if (refused) break;
+      throw new Error("no answer");
     } catch (e) {
       // Never the question
       console.error(JSON.stringify({ message: "chat", model: model.name, error: e instanceof Error ? e.message.slice(0, 200) : "failed" }));

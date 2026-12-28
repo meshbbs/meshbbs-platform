@@ -100,9 +100,26 @@ test("nobody can have it all to themselves", async () => {
   assert.ok(!rows().includes("2001:") && !rows().includes("hi"), "no addresses, no questions");
   await forget(t.env.DB, NOW + 86400);
   assert.equal(rows(), "[[],[]]");
+  const keys = new Set();
+  const minute = tower(() => reply("Fine."), { CHATS: { limit: async ({ key }) => ({ success: !!keys.add(key) }) } });
+  for (const ip of ["2001:db8:1:2::1", "2001:db8:1:2:ffff::7"]) await minute.ask("hi", ip);
+  assert.equal(keys.size, 1, "one household, one limit");
   const busy = tower(() => reply("Fine."), { CHATS: { limit: async () => ({ success: false }) } });
   assert.equal(await busy.ask("hi"), line("fast", false));
   assert.equal(busy.asked.length, 0);
+});
+
+test("words that are no use cost what they cost, not more", async () => {
+  const spent = (t) => t.env.DB.raw.prepare("SELECT neurons FROM chat_days").get().neurons;
+  const good = tower(() => reply("Fine."));
+  await good.ask("hi");
+  const refusing = tower(() => reply("I'm sorry, but I can't help with that."));
+  assert.equal(await refusing.ask("hi"), line("lost", false));
+  assert.equal(refusing.asked.length, 1, "asked once");
+  assert.ok(spent(refusing) > 0 && spent(refusing) <= spent(good) * 1.5, `${spent(refusing)} and ${spent(good)}`);
+  const silent = tower(() => reply(""));
+  await quietly(async () => assert.equal(await silent.ask("hi"), line("lost", false)));
+  assert.ok(spent(silent) < spent(good) * 4, `${spent(silent)}`);
 });
 
 test("a second model takes over, and a third excuse", async () => {
