@@ -41,6 +41,7 @@ let turn = 0; // whoever holds the latest number may go on
 
 const ROWS = ["board", "alice", "bob", "mesh"];
 const NAMES = { board: "MeshBBS", alice: "Alice", bob: "Bob", mesh: "Repeaters" };
+const COLORS = { board: "#ffd21f", alice: "#e2a9f3", bob: "#74dccb", mesh: "#fff" };
 const SECONDS = 12;
 const label = (t) => (t.what === "receipt" || t.what === "welcome" ? "✓" : t.from === "board" && t.to ? `to ${t.to.name}` : t.what);
 const trouble = (row) => (row === "board" && !sim.board ? "no power" : people[row] && !people[row].inRange ? "out of range" : "");
@@ -63,10 +64,11 @@ function draw() {
   c.textBaseline = "middle";
   ROWS.forEach((name, i) => {
     const wrong = trouble(name);
-    c.fillStyle = "#fff";
+    c.fillStyle = COLORS[name];
     c.font = "700 16px Text, sans-serif";
     c.fillText(NAMES[name], 0, row * (i + 0.5) - (wrong ? 9 : 0));
     c.font = "400 14px Text, sans-serif";
+    c.fillStyle = "#fff";
     if (wrong) c.fillText(wrong, 0, row * (i + 0.5) + 10);
     c.fillStyle = "#565c62";
     if (i) c.fillRect(0, Math.round(row * i), w, 1);
@@ -83,7 +85,7 @@ function draw() {
     const wide = Math.max(6, high / 9);
     const from = x(b.at);
     const to = Math.min(w, x(b.at + b.ms));
-    c.strokeStyle = c.fillStyle = b.row === "board" ? "#ffd21f" : "#fff";
+    c.strokeStyle = c.fillStyle = COLORS[b.row];
     // No room for it next to the one before, on a narrow screen
     if (from > (labelled[b.row] ?? -Infinity)) {
       c.fillText(b.label, from, top - 10);
@@ -153,6 +155,14 @@ async function join(who) {
   return ok;
 }
 const ago = (secs) => (secs < 120 ? "now" : secs < 7200 ? `${Math.round(secs / 60)} min ago` : `${Math.round(secs / 3600)} hours ago`);
+function avatar(who) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "avatar");
+  svg.setAttribute("aria-hidden", "true");
+  svg.append(document.createElementNS(svg.namespaceURI, "use"));
+  svg.firstChild.setAttribute("href", `#${who}`);
+  return svg;
+}
 function write(input, text) {
   input.value = text;
   $("small", input.form).textContent = `${text.length}/150`;
@@ -209,7 +219,12 @@ async function start() {
       const chat = chats.get(who);
       if (!chat) return;
       m.row = make("li", { className: m.mine ? "mine" : "" });
-      if (!m.mine) m.row.append(make("b", { textContent: m.from?.name ?? BOARD, className: m.from?.name.toLowerCase() ?? "" }));
+      if (!m.mine) {
+        const from = m.from?.name.toLowerCase() ?? "";
+        const name = make("b", { textContent: m.from?.name ?? BOARD, className: from });
+        if (from in inside) name.prepend(avatar(from));
+        m.row.append(name);
+      }
       m.row.append(make("span", { textContent: m.text.trimEnd() }));
       if (m.from) m.row.append(make("small", { textContent: ago(unix() - m.at) }));
       if (m.mine) m.row.append(make("small", { textContent: STATES[m.state] }));
@@ -343,10 +358,6 @@ try {
   addEventListener("resize", draw);
   document.fonts?.ready.then(draw);
   $("#play").onclick = () => (stage.classList.contains("playing") ? stop() : play());
-  $("#again").onclick = async () => {
-    stop();
-    await start();
-  };
   for (const b of stage.querySelectorAll("[data-show]")) b.onclick = () => show(b.dataset.show);
   // Repeaters announce themselves now and then, while someone is watching
   setInterval(() => !document.hidden && sim.board && sim.advert(), 17_000);

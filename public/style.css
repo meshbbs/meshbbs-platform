@@ -109,46 +109,54 @@ main > .why { padding-block: clamp(3rem, 6vw, 5rem); }
 /* In action */
 main > .action { background: #000; color: #fff; }
 .action a:hover, .action ::selection { color: #000; background: var(--yellow); }
-.stage { display: grid; grid-template: "phone guide" auto "phone air" minmax(0, 1fr) "phone controls" auto / minmax(0, 23rem) minmax(0, 1fr); gap: 1.5rem var(--gap); margin-top: 2.5rem; }
+.stage { display: grid; grid-template: "phone guide" auto "phone air" minmax(0, 1fr) "phone controls" auto / minmax(0, 23rem) minmax(0, 1fr); gap: 1.5rem var(--gap); margin-top: 2.5rem; --alice: #8e24aa; --bob: #00796b; }
 .phone { grid-area: phone; }
+/* Everybody has a colour: the phone, what they write, and their row on the air */
+.phone[data-who="alice"] { --own: var(--alice); --deep: #5b1670; --tint: #f3e5f6; }
+.phone[data-who="bob"] { --own: var(--bob); --deep: #004d40; --tint: #ddf2ef; }
+.avatar { flex: none; display: block; width: 1.7rem; height: 1.7rem; border-radius: 50%; }
 .stage[data-on="bob"] [data-who="alice"], .stage[data-on="alice"] [data-who="bob"] { display: none; }
 .phone > header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
 .tabs { display: flex; margin: 0; }
-.tabs button { padding: 0.3rem 0.9rem; background: none; color: #fff; border-color: #fff; border-radius: 0; }
+.tabs button { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.9rem 0.3rem 0.5rem; background: none; color: #fff; border-color: #fff; border-radius: 0; }
 .tabs button + button { border-left: 0; }
 .tabs button:hover { background: #3b3f44; }
-.stage[data-on="bob"] [data-show="bob"], .stage[data-on="alice"] [data-show="alice"] { background: #fff; color: #000; }
+.stage[data-on="alice"] [data-show="alice"] { background: var(--alice); }
+.stage[data-on="bob"] [data-show="bob"] { background: var(--bob); }
 .phone label { display: flex; align-items: center; gap: 0.4rem; font-size: 1rem; }
 .phone input[type="checkbox"] { accent-color: var(--yellow); width: 1.1rem; height: 1.1rem; margin: 0; }
 
-/* After the MeshCore app, in its own colours and the phone's own type */
-.app { position: relative; height: 33rem; overflow: hidden; background: #f8fafc; color: #111; border: 0.6rem solid #3b3f44; border-radius: 2.4rem; font: 1rem/1.35 -apple-system, Roboto, system-ui, sans-serif; transition: filter 0.4s; }
+/* After the MeshCore app, in the colour of whoever holds it and the phone's own type */
+.app { position: relative; height: 33rem; overflow: hidden; background: #f8fafc; color: #111; border: 0.6rem solid var(--own); border-radius: 2.4rem; font: 1rem/1.35 -apple-system, Roboto, system-ui, sans-serif; transition: filter 0.4s; }
 .app > * { position: absolute; inset: 0; display: none; }
 .app[data-screen="list"] .list, .app[data-screen="login"] .login { display: block; }
 .app[data-screen="talk"] .talk { display: flex; flex-direction: column; }
 .away .app { filter: grayscale(1) brightness(0.72); }
 .app svg { display: block; width: 1.4rem; height: 1.4rem; fill: currentColor; }
+.app .avatar { width: 2.6rem; height: 2.6rem; }
+.app .bar .avatar { width: 2.2rem; height: 2.2rem; }
+.bar > div + .avatar { margin-left: auto; }
 .app button { font: inherit; }
-.bar { display: flex; align-items: center; gap: 0.7rem; min-height: 4rem; padding: 0.6rem 0.9rem; background: #1f2937; color: #fff; }
+.bar { display: flex; align-items: center; gap: 0.7rem; min-height: 4rem; padding: 0.6rem 0.9rem; background: var(--deep); color: #fff; }
 .bar b, .contact b { display: block; font-weight: 600; font-size: 1.0625rem; }
 .bar small, .contact small { display: block; font-size: 0.875rem; }
 .back { padding: 0.35rem; background: none; border: 0; border-radius: 50%; }
-.back:hover { background: #374151; }
+.back:hover { background: var(--own); }
 .face { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: #607d8b; color: #fff; }
 .bar .face { width: 2.2rem; height: 2.2rem; }
 .face.room { background: #2563eb; }
 .contact { display: flex; align-items: center; gap: 0.8rem; width: 100%; max-width: none; margin: 0; padding: 0.8rem 0.9rem; text-align: left; background: none; color: #111; border: 0; border-bottom: 1px solid #e2e8f0; border-radius: 0; }
-button.contact:hover, .contact.press { background: #dbe6fd; }
+button.contact:hover, .contact.press { background: var(--tint); }
 .contact small { color: #475569; }
 .login p { display: flex; justify-content: space-between; margin: 1.5rem 0.9rem; padding: 0.8rem 0.9rem; border: 1px solid #64748b; border-radius: 0.4rem; }
-.login > button { display: block; width: calc(100% - 1.8rem); margin: 0 0.9rem; font-weight: 600; background: #2563eb; border-color: #2563eb; }
+.login > button { display: block; width: calc(100% - 1.8rem); margin: 0 0.9rem; font-weight: 600; background: var(--own); border-color: var(--own); }
 .login > button:disabled { opacity: 1; background: #475569; border-color: #475569; }
-.login > button:enabled:hover, .login > .press { background: #1e3a8a; border-color: #1e3a8a; }
+.login > button:enabled:hover, .login > .press { background: var(--deep); border-color: var(--deep); }
 .chat { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
 .chat li { max-width: 88%; align-self: flex-start; }
 .chat span { display: block; padding: 0.5rem 0.8rem; border-radius: 0.8rem; background: #dedede; color: #111; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; }
 .chat .mine { align-self: flex-end; }
-.chat .mine span { background: #2563eb; color: #fff; }
+.chat .mine span { background: var(--own); color: #fff; }
 .chat .lost span { background: #c62828; }
 .chat small, .chat b { display: block; font-size: 0.8125rem; font-weight: 400; color: #475569; }
 .chat small { margin-top: 0.15rem; text-align: right; }
@@ -156,15 +164,16 @@ button.contact:hover, .contact.press { background: #dbe6fd; }
 .chat .lost small { color: #b71c1c; }
 .chat li:not(.mine) small { text-align: left; }
 .chat .kuba { color: #a14300; }
-.chat .bob { color: #00695c; }
-.chat .alice { color: #8e24aa; }
+.chat .bob, .chat .alice { display: flex; align-items: center; gap: 0.35rem; color: var(--bob); }
+.chat .alice { color: var(--alice); }
+.app .chat .avatar { width: 1.5rem; height: 1.5rem; }
 .talk .chat { flex: 1; min-height: 0; padding: 0.8rem; overflow-y: auto; overscroll-behavior: contain; }
 .talk .chat li:first-child { margin-top: auto; }
 .write { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.4rem; padding: 0.6rem 0.8rem 0.7rem; border-top: 1px solid #e2e8f0; }
 .write input { min-width: 0; font: inherit; color: inherit; padding: 0.6rem 0.75rem; border: 1px solid #64748b; border-radius: 0.4rem; background: #fff; }
-.write input:focus { outline: 2px solid #2563eb; outline-offset: -1px; }
+.write input:focus { outline: 2px solid var(--own); outline-offset: -1px; }
 .write button { padding: 0.5rem; background: none; border: 0; color: #334155; }
-.write button:hover { background: #dbe6fd; }
+.write button:hover { background: var(--tint); }
 .write small { justify-self: end; font-size: 0.8125rem; color: #475569; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; min-height: 2.4rem; }
 .chips button { padding: 0.35rem 0.7rem; font-size: 1rem; font-weight: 400; background: none; color: #fff; border: 1px solid #8b9198; }
@@ -176,8 +185,6 @@ button.contact:hover, .contact.press { background: #dbe6fd; }
 .controls { grid-area: controls; display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
 .controls button { background: var(--yellow); border-color: var(--yellow); color: #000; }
 .controls button:hover { background: #fff; border-color: #fff; }
-.controls .plain { background: none; border-color: #fff; color: #fff; }
-.controls .plain:hover { background: #fff; color: #000; }
 .air { grid-area: air; display: flex; flex-direction: column; }
 .air canvas { display: block; flex: 1; width: 100%; height: 0; min-height: 20rem; border-block: 1px solid #565c62; }
 
