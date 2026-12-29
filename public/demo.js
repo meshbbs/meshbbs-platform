@@ -182,7 +182,6 @@ async function start() {
     const mine = (then) => (e) => {
       e?.preventDefault();
       stop();
-      step(TOUR.length - 1);
       then();
     };
     const say = async (text) => {
@@ -240,17 +239,20 @@ async function start() {
 // The tour
 
 function step(n) {
-  const last = n === TOUR.length - 1;
-  $("#count").textContent = last ? "" : `${n + 1} of ${TOUR.length - 1}`;
+  $("#count").textContent = `${n + 1} of ${TOUR.length}`;
   $("#step").textContent = TOUR[n].says;
 }
 
+// The visitor takes over, and the caption no longer fits what they see
 function stop() {
-  if (!stage.classList.contains("playing")) return;
+  $("#count").textContent = $("#step").textContent = "";
+  if (stage.classList.contains("playing")) end();
+}
+
+function end() {
   turn++;
   sim.clock.speed = 1;
   stage.classList.remove("playing");
-  step(TOUR.length - 1);
   // It may have stopped halfway through something
   for (const who of ["bob", "alice"]) range(who, true);
   if (!sim.board) sim.power();
@@ -321,7 +323,7 @@ async function play() {
   for (const [n, { says, does }] of TOUR.entries()) {
     if (turn !== mine) return;
     step(n);
-    const read = does.length && pause(reading(says));
+    const read = pause(reading(says));
     await pause(300);
     for (const [act, ...rest] of does) {
       if (turn !== mine) return;
@@ -329,7 +331,7 @@ async function play() {
     }
     await read;
   }
-  if (turn === mine) stop();
+  if (turn === mine) end();
 }
 
 try {
@@ -345,13 +347,11 @@ try {
   $("#power").onclick = () => {
     const cut = !!sim.board;
     stop();
-    step(TOUR.length - 1);
     if (cut !== !sim.board) cut ? sim.cut() : sim.power();
   };
   $("#again").onclick = async () => {
     stop();
     await start();
-    step(TOUR.length - 1);
   };
   for (const b of stage.querySelectorAll("[data-show]")) b.onclick = () => show(b.dataset.show);
   setInterval(() => ($("#used").textContent = `${sim.used().toFixed(1)} s`), 500);

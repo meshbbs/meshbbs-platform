@@ -44,6 +44,6 @@ test("the tour works out", async () => {
     }
   }
   assert.ok(promises >= 4);
-  assert.ok(TOUR.slice(0, -1).reduce((sum, t) => sum + reading(t.says), 0) < 24_000, "half a minute at most, and radio takes time too");
+  assert.ok(TOUR.reduce((sum, t) => sum + reading(t.says), 0) < 24_000, "half a minute at most, and radio takes time too");
   assert.ok(sim.board && people.bob.inRange && people.alice.inRange, "everything is on when it's the visitor's turn");
 });

@@ -14,5 +14,4 @@ export const TOUR = [
   { says: "The power fails. The board still has it all.", does: [["power", false], ["mesh"], ["wait", 1200], ["power", true]] },
   { says: "Three hours later, Bob opens the room. What he missed comes by itself.", does: [["later", 3], ["range", "bob", true], ["open", "bob"], ["get", "bob", "Alice", /^Soup is on at six/], ["get", "bob", "Alice", /^Private: Bring your own spoon/]] },
   { says: "And when both are there, they just talk.", does: [["join", "alice"], ["say", "bob", "On my way. With a spoon!"], ["write", "alice", "Great, see you soon!"], ["get", "bob", "Alice", /^Great, see you soon/]] },
-  { says: "Your turn. Write as Alice or Bob, or pull the plug yourself.", does: [] },
 ];
