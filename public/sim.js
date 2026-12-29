@@ -83,7 +83,6 @@ export class Sim {
     this.members = new Set(); // logged in, which the radio forgets without power
     this.free = 0;
     this.receipts = 0;
-    this.air = [];
     this.power();
   }
 
@@ -178,16 +177,9 @@ export class Sim {
     const start = Math.max(this.clock.now(), this.free) + 40;
     this.free = start + t.ms;
     this.clock.later(start - this.clock.now(), () => {
-      if (t.from === "board") this.air.push({ at: this.clock.now(), ms: t.ms });
       this.on("air", { ...t, unix: this.unix() });
     });
     this.clock.later(this.free - this.clock.now(), done);
-  }
-
-  /** Seconds the board has been on air in the last hour. */
-  used() {
-    this.air = this.air.filter((a) => a.at > this.clock.now() - 3_600_000);
-    return this.air.reduce((sum, a) => sum + a.ms, 0) / 1000;
   }
 
   // The people

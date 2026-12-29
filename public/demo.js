@@ -39,8 +39,8 @@ let turn = 0; // whoever holds the latest number may go on
 
 // What is on the air, as a waterfall shows it
 
-const ROWS = ["alice", "board", "bob", "mesh"];
-const NAMES = { bob: "Bob", board: "The board", alice: "Alice", mesh: "Repeaters" };
+const ROWS = ["board", "alice", "bob", "mesh"];
+const NAMES = { board: "MeshBBS", alice: "Alice", bob: "Bob", mesh: "Repeaters" };
 const SECONDS = 12;
 const label = (t) => (t.what === "receipt" || t.what === "welcome" ? "✓" : t.from === "board" && t.to ? `to ${t.to.name}` : t.what);
 const trouble = (row) => (row === "board" && !sim.board ? "no power" : people[row] && !people[row].inRange ? "out of range" : "");
@@ -227,7 +227,6 @@ async function start() {
       keepDrawing();
     },
     power(isOn) {
-      $("#power").textContent = isOn ? "Pull the plug" : "Plug it back in";
       // The radio forgets who was logged in
       if (!isOn) inside.bob = inside.alice = false;
       if (sim) draw();
@@ -344,17 +343,11 @@ try {
   addEventListener("resize", draw);
   document.fonts?.ready.then(draw);
   $("#play").onclick = () => (stage.classList.contains("playing") ? stop() : play());
-  $("#power").onclick = () => {
-    const cut = !!sim.board;
-    stop();
-    if (cut !== !sim.board) cut ? sim.cut() : sim.power();
-  };
   $("#again").onclick = async () => {
     stop();
     await start();
   };
   for (const b of stage.querySelectorAll("[data-show]")) b.onclick = () => show(b.dataset.show);
-  setInterval(() => ($("#used").textContent = `${sim.used().toFixed(1)} s`), 500);
   // Repeaters announce themselves now and then, while someone is watching
   setInterval(() => !document.hidden && sim.board && sim.advert(), 17_000);
   if (!calm.matches) {
