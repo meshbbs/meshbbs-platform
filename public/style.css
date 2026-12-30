@@ -42,11 +42,37 @@ img { display: block; width: 100%; height: auto; }
 .top > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 2rem; padding-block: 0.9rem; }
 .mark { display: inline-flex; align-items: center; gap: 0.55rem; font-family: Head, sans-serif; font-weight: 900; font-size: 1.6rem; letter-spacing: -0.02em; text-decoration: none; }
 .mark::before { content: ""; width: 2.5rem; height: 2.5rem; background: url(/icon.svg) center / contain no-repeat; }
-.top nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.6rem; }
+.top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.6rem; }
 .top nav a { text-decoration: none; font-weight: 600; }
 .top a:hover { background: none; text-decoration: underline; text-decoration-thickness: 0.15em; }
+.top nav .button { font-weight: 700; padding-block: 0.5rem; }
+.top nav .button:hover { background: #333; text-decoration: none; }
 
-/* The problem */
+/* The picture */
+main > .picture { background: var(--yellow); padding-block: clamp(1rem, 2.5vw, 2rem) 0; overflow-x: clip; }
+.picture .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem var(--gap); align-items: end; }
+.picture h1 { font-size: clamp(2.75rem, 6vw, 5rem); }
+.head p { margin: 0 0 0.4rem; max-width: 40ch; font-size: clamp(1.15rem, 1.7vw, 1.4rem); line-height: 1.4; }
+.picture > .scene { width: 100%; margin-top: clamp(-2rem, 1.5rem - 2.5vw, 0.5rem); }
+/* Not so tall that the steps below it are out of sight */
+.scene svg { display: block; width: min(100%, 87.5rem, max(45rem, 122vh)); height: auto; margin-inline: auto; overflow: visible; }
+.scene .hill { fill: #dfb000; }
+.scene .line { fill: #fff; stroke: #000; stroke-width: 3; }
+.scene .signal { fill: none; stroke: #000; stroke-width: 24; stroke-dasharray: 3 8; }
+.scene text { font-family: Text, sans-serif; font-weight: 700; font-size: 23px; text-anchor: middle; }
+.scene .name { font-weight: 800; font-size: 25px; fill: #fff; }
+.scene .kept { fill: var(--yellow); }
+.scene .later { font-weight: 800; font-size: 25px; text-anchor: start; }
+/* It overlaps the picture by a hair, or a yellow line shows between them */
+.picture > .story { position: relative; width: 100%; margin-top: -2px; background: #000; color: #fff; }
+.story > div { width: min(76rem, 100% - 2 * var(--gap)); margin-inline: auto; padding-block: 0.5rem 3.5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+.story button { padding: 1.1rem 1.25rem 1.4rem; text-align: left; font-weight: 400; line-height: 1.4; background: #000; border: 3px solid var(--yellow); border-radius: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.story b { font-family: Head, sans-serif; font-weight: 900; font-size: 1.65rem; line-height: 1.1; }
+.story button:hover { background: #2b2b2b; border-color: var(--yellow); }
+.story button[aria-pressed="true"] { background: var(--yellow); color: #000; }
+main > .picture + .action { padding-top: clamp(1.5rem, 4vw, 3rem); }
+
+/* The strip on the page of numbers */
 main > .hero { background: var(--yellow); padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3.5rem); }
 .hero > div { display: grid; grid-template-columns: minmax(0, 68fr) minmax(0, 32fr); column-gap: 2.5rem; }
 .lead { align-self: end; padding-bottom: 0.4rem; }
@@ -98,7 +124,7 @@ th, td { text-align: left; vertical-align: top; padding: 0.75rem 1rem 0.75rem 0;
 thead th { border-top: 0; padding-top: 0; font-weight: 700; }
 tbody tr:first-child > * { border-top: 2px solid #000; }
 tbody th { font-weight: 700; }
-main > .why { padding-block: clamp(3rem, 6vw, 5rem); }
+main > .why { background: #fff; padding-block: clamp(3rem, 6vw, 5rem); }
 .why > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem var(--gap); }
 .why h2 { grid-column: 1 / -1; margin-bottom: 0; }
 .why table { align-self: start; }
@@ -188,24 +214,14 @@ button.contact:hover, .contact.press { background: var(--tint); }
 .air { grid-area: air; display: flex; flex-direction: column; }
 .air canvas { display: block; flex: 1; width: 100%; height: 0; min-height: 20rem; border-block: 1px solid #565c62; }
 
-/* The versions */
-.intro { max-width: 52rem; }
-.intro h2 { font-size: clamp(2.4rem, 5.6vw, 4.75rem); }
-.versions article { display: grid; align-items: center; gap: 1.5rem var(--gap); margin-top: clamp(3rem, 6vw, 5rem); }
-.micro { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-.micro figure { margin-left: calc(-1 * max(var(--gap), (100vw - 76rem) / 2)); }
+/* Tables of radios, and what a board takes */
 figcaption { margin-top: 0.6rem; font-size: 1rem; color: var(--quiet); }
-.micro figcaption { padding-left: max(var(--gap), (100vw - 76rem) / 2); }
-.micro img { height: clamp(18rem, 42vw, 34rem); object-fit: cover; }
-.nano { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
-.nano figure { order: 1; margin-right: calc(-1 * max(var(--gap), (100vw - 76rem) / 2)); }
-.nano img { height: clamp(18rem, 38vw, 30rem); object-fit: cover; }
-article h3 { font-size: clamp(2.1rem, 4vw, 3.25rem); }
-article h3 span { display: block; font-family: Text, sans-serif; font-weight: 400; font-size: 0.5em; line-height: 1.3; letter-spacing: 0; }
 .chips-table { margin-top: 1.5rem; font-size: 1.0625rem; line-height: 1.4; }
 .chips-table th:first-child { width: 28%; }
 .chips-table td:last-child { width: 27%; padding-right: 0; }
-.cost { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem var(--gap); align-items: start; margin-top: clamp(3.5rem, 7vw, 6rem); }
+.cost { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem var(--gap); align-items: start; }
+main > .takes { background: var(--mist); }
+.takes tbody > tr > * { border-color: #a9b0b6; }
 .cost thead td { border: 0; }
 .cost tbody th { width: 22%; }
 
@@ -232,14 +248,13 @@ main > .mini { background: var(--mist); }
 .compare thead span { display: block; font-family: Text, sans-serif; font-weight: 400; font-size: 1.0625rem; line-height: 1.3; letter-spacing: 0; }
 .compare tbody th { width: 22%; }
 .compare tbody td { width: 26%; }
-main > :is(.get, .help) { background: var(--yellow); }
+main > .help { background: var(--yellow); }
 main > .promise { background: #000; color: #fff; }
 .promise a:hover { color: #000; background: var(--yellow); }
 .promise .big { max-width: 24ch; font-family: Head, sans-serif; font-weight: 900; font-size: clamp(1.75rem, 4vw, 3.25rem); line-height: 1.05; color: var(--yellow); text-wrap: balance; margin: 0; }
 .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 2rem var(--gap); margin-top: clamp(2rem, 4vw, 3.5rem); }
 .terms > div { border-top: 2px solid #fff; padding-top: 1rem; }
 .terms p { margin: 0; }
-.get :is(th, td) { border-color: #000; }
 .get tbody th { width: 21%; font-size: 1.375rem; line-height: 1.2; }
 .get tbody th span { display: block; font-weight: 400; font-size: 1.0625rem; line-height: 1.4; }
 .get tbody td:last-child { width: 27%; }
@@ -251,9 +266,44 @@ main > .promise { background: #000; color: #fff; }
 .help p { margin: 0; }
 .help .button { flex: none; min-width: 15.5rem; text-align: center; }
 .help .button span { color: var(--yellow); }
-.help p a:hover, .get a:hover { background: none; text-decoration-thickness: 0.18em; }
+.help p a:hover { background: none; text-decoration-thickness: 0.18em; }
 .foot { padding-block: 2.5rem 3rem; font-size: 1rem; }
 .foot > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 0.5rem var(--gap); }
+
+/* The four places, why, and how to start */
+.places ul { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem 1.5rem; margin-top: clamp(1.75rem, 3.5vw, 2.75rem); }
+.places img { height: 14rem; object-fit: cover; }
+.roof img { object-position: 50% 40%; }
+.backpack img { object-position: 50% 73%; background: var(--yellow); }
+.pocket img { object-position: 72% 60%; }
+.places h3 { margin: 1rem 0 0.6rem; }
+.places p { margin: 0 0 0.75rem; }
+.today { display: inline-block; padding: 0.05rem 0.65rem; font-size: 1rem; font-weight: 700; color: #000; background: #fff; border: 2px solid #000; }
+.today.now { background: var(--yellow); }
+.today.test { color: #fff; background: #000; }
+main > .reason { background: var(--mist); }
+.reason > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); }
+.reason h2 { grid-column: 1 / -1; max-width: 21ch; font-size: clamp(2.2rem, 5.2vw, 4.4rem); margin-bottom: 2rem; }
+.reason p { margin: 0 0 1rem; }
+main > .start { background: var(--yellow); }
+.ways { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: 1.75rem; align-items: start; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+.have { display: grid; gap: 0.65rem; }
+.have button { min-height: 3.75rem; padding: 0.6rem 1.25rem; text-align: left; font-weight: 800; font-size: 1.3rem; color: #000; background: #fff; border: 3px solid #000; border-radius: 0; }
+.have button:hover { background: var(--pale); border-color: #000; }
+.have button[aria-pressed="true"] { color: #fff; background: #000; }
+.answers { min-height: 34rem; }
+.answer { padding: clamp(1.4rem, 3vw, 2.2rem); background: #000; color: #fff; }
+.answer h3 { font-size: clamp(1.75rem, 3vw, 2.25rem); margin-bottom: 1rem; }
+.answer p { margin: 0 0 1.4rem; }
+.answer > p > b { color: var(--yellow); }
+.answer ol { list-style: none; counter-reset: step; display: grid; gap: 1.1rem; margin-bottom: 1.6rem; }
+.answer li { counter-increment: step; position: relative; padding-left: 3.25rem; max-width: 62ch; }
+.answer li::before { content: counter(step); position: absolute; left: 0; top: 0.1rem; font-family: Head, sans-serif; font-weight: 900; font-size: 2.5rem; line-height: 1; }
+.answer code { color: #000; }
+.answer .today { border-color: var(--yellow); }
+.answer .button { color: #000; background: var(--yellow); border-color: var(--yellow); }
+.answer .button:hover { background: #fff; border-color: #fff; }
+.answer .note { margin: 0; color: var(--line); }
 
 /* One page for each place a board can be in */
 .wide img { height: clamp(16rem, 42vw, 34rem); object-fit: cover; }
@@ -313,6 +363,8 @@ pre { background: #000; color: #fff; padding: 1rem 1.2rem; border-radius: 0.3rem
 .page tbody td { padding-block: 0.45rem; }
 
 @media (max-width: 62rem) {
+  .places ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ways { grid-template-columns: 14.5rem minmax(0, 1fr); gap: 1rem; }
   .stage { grid-template: "guide guide" auto "phone air" minmax(0, 1fr) "phone controls" auto / minmax(0, 21rem) minmax(0, 1fr); }
   .guide { min-height: 5rem; }
   .page { grid-template-columns: minmax(0, 1fr); }
@@ -321,13 +373,18 @@ pre { background: #000; color: #fff; padding: 1rem 1.2rem; border-radius: 0.3rem
   .page > nav a { text-decoration: underline; }
 }
 @media (max-width: 48rem) {
-  .hero > div, .why > div, .versions article, .cost, .mini > div, .extras { grid-template-columns: minmax(0, 1fr); }
+  .hero > div, .picture .head, .reason > div, .why > div, .cost, .mini > div, .extras, .ways { grid-template-columns: minmax(0, 1fr); }
   .why .note { grid-column: 1; }
   .lead { margin-top: 1.25rem; }
-  .nano figcaption { padding-inline: var(--gap); }
   .top nav { gap: 0.25rem 1.1rem; }
-  .micro figure, .nano figure { order: 0; margin-inline: calc(-1 * var(--gap)); }
   .mini figure { order: 0; }
+
+  /* Wider than the screen, and pick.js scrolls it along */
+  .picture > .scene { overflow-x: auto; scrollbar-width: none; }
+  .scene svg { width: 47.5rem; max-width: none; overflow: hidden; }
+  .story > div { grid-template-columns: minmax(0, 1fr); }
+  .places ul { grid-template-columns: minmax(0, 1fr); }
+  .answers { min-height: 0; }
 
   .uses ul, .others ul, .own > div { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
   .own h2 { margin: 0; }
@@ -372,6 +429,12 @@ pre { background: #000; color: #fff; padding: 1rem 1.2rem; border-radius: 0.3rem
   .compare thead tr th { padding: 0.7rem 0 0.5rem; font-size: 1.25rem; }
   .compare tbody tr th { grid-column: 1 / -1; padding: 0.8rem 0 0.2rem; border-top: 1px solid var(--line) !important; font-size: 1.0625rem; }
   .page tbody th { width: 40%; }
+}
+/* Without JavaScript nobody can choose, so everything is there */
+@media (scripting: none) {
+  .answer[hidden] { display: block !important; }
+  .answer + .answer { margin-top: 1rem; }
+  .have { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

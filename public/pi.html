@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeshBBS on a Raspberry Pi: search, weather and the map</title>
+<meta name="description" content="The full board, on any Raspberry Pi with a MeshCore radio. Search, weather, the map of your mesh, and commands of your own.">
+<meta name="theme-color" content="#ffd21f">
+<link rel="preload" href="/font/sofia-head.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="mark" href="/">MeshBBS</a>
+    <nav aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#uses">Use cases</a>
+      <a href="/#why">Why</a>
+      <a href="/manual">Manual</a>
+      <a href="/map">Map</a>
+      <a class="button" href="/#start">Get started</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <h1>A board on a Raspberry Pi.</h1>
+    <div class="lead">
+      <p><b>Plug a MeshCore radio into a Raspberry Pi, and the board gets room for everything else:</b> search, weather, the map of your mesh, and commands of your own.</p>
+      <p class="go"><a class="button" href="/install#pi">Install it</a> <a href="#uses">What it can do</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="mini" id="uses">
+  <div>
+    <figure><img src="/photo/pi-zero.webp" width="1400" height="787" alt="A Raspberry Pi Zero 2 W from above" loading="lazy"></figure>
+    <div class="what">
+      <h2>MiniBBS, the full board on a Pi Zero</h2>
+      <p>It takes 3 MB of memory, so the oldest Pi Zero in your drawer will do.</p>
+      <table class="chips-table">
+        <thead><tr><th scope="col">Chip</th><th scope="col">Raspberry Pi</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">RP3A0</th><td>Zero 2 W</td><td rowspan="4"><a href="/install#pi">Install now</a></td></tr>
+          <tr><th scope="row">BCM2835</th><td>Zero, Zero W, 1</td></tr>
+          <tr><th scope="row">BCM2836, BCM2837</th><td>2, 3</td></tr>
+          <tr><th scope="row">BCM2711, BCM2712</th><td>4, 5</td></tr>
+        </tbody>
+      </table>
+      <p class="note">With any radio that runs MeshCore’s companion firmware, on USB, Wi-Fi or Bluetooth. Tested on an emulated Pi with a simulated radio so far.</p>
+    </div>
+    <div class="extras">
+      <div>
+        <h3>Useful</h3>
+        <ul>
+          <li>Search everything that was ever posted</li>
+          <li>Weather, or <a href="/manual#plugins">any small program of yours</a> as a command</li>
+          <li>See your area on <a href="/map">the map of links and repeaters</a>, and get an email when a repeater goes silent</li>
+          <li>A backup every day</li>
+          <li>English and Polish</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Less useful</h3>
+        <p>Hurtz, an AI with too much time on his hands. This is one of his real answers:</p>
+        <ol class="chat">
+          <li class="mine"><span>HURTZ Is a balcony antenna enough?</span></li>
+          <li><span>Enough for what - reaching me? I'm on a hill; your balcony has one job and it's already jealous of my solar panel.</span></li>
+        </ol>
+        <p class="note">Only if you <a href="/manual#chatbot">add him</a>, and he needs the internet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="others">
+  <div>
+    <h2>Somewhere else?</h2>
+    <ul>
+      <li><h3><a href="/repeater">On a repeater</a></h3><p>For a town or a club. Always on, and everybody already reaches it.</p></li>
+      <li><h3><a href="/handheld">In a handheld</a></h3><p>For a trip or an event. You switch it on when you need it.</p></li>
+      <li><h3><a href="/dongle">On a USB dongle</a></h3><p>For a camp, a table at an event, or a street without a repeater.</p></li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div>
+    <p>MeshBBS is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL 3.0</a>, and <a href="https://github.com/meshbbs">all of it is on GitHub</a>. It’s an independent project and not part of MeshCore, whose firmware it builds on (MIT license).</p>
+    <p>Photo, cropped or brightened: <a href="https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Zero_2_W_--_2024_--_0008.jpg">Raspberry Pi</a> by Anil Öztas, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The typeface is Sofia Sans, under the <a href="/font/OFL.txt">Open Font License</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

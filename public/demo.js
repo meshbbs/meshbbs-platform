@@ -10,22 +10,14 @@ const make = (tag, props = {}) => Object.assign(document.createElement(tag), pro
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-// Links from before installing and commands had pages of their own
+// Links from before these had pages of their own
 const MOVED = {
   install: "install", prepare: "install", radio: "install#xiao", dfu: "install#dfu", setup: "install#setup", pi: "install#pi", bluetooth: "install#bluetooth",
   xiao: "install#xiao", update: "install#update", commands: "manual", join: "manual#join", plugins: "manual#plugins", chatbot: "manual#chatbot",
+  radios: "install#radios", sizes: "numbers#sizes", micro: "repeater", nano: "handheld", mini: "pi",
 };
 const moved = MOVED[location.hash.slice(1)];
 if (moved) location.replace(`/${moved}`);
-
-// The strip at the top, once, when somebody can see it
-if (!calm.matches) {
-  new IntersectionObserver((seen, me) => {
-    if (!seen.some((s) => s.isIntersecting)) return;
-    me.disconnect();
-    $("#strip").classList.add("run");
-  }, { threshold: 0.2 }).observe($("#strip"));
-}
 
 const stage = $("#stage");
 const STATES = { sending: "Sending", delivered: "Delivered ✓", lost: "Failed" };

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The numbers: MeshBBS</title>
+<meta name="description" content="How often the MeshCore app tries, what a board takes from the radio, and how the three versions of MeshBBS compare.">
+<meta name="theme-color" content="#ffd21f">
+<link rel="preload" href="/font/sofia-head.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/strip.js"></script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="mark" href="/">MeshBBS</a>
+    <nav aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#uses">Use cases</a>
+      <a href="/#why">Why</a>
+      <a href="/manual">Manual</a>
+      <a href="/map">Map</a>
+      <a class="button" href="/#start">Get started</a>
+    </nav>
+  </div>
+</header>
+<main>
+<svg class="defs" aria-hidden="true"><symbol id="chirp" viewBox="-1 -1 62 32" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 30L6 0M6 30L12 0M12 30L18 0M18 30L24 0M24 30L30 0M30 9.0L31.8 0M31.8 30L36 9.0M36 24.0L40.8 0M40.8 30L42 24.0M42 13.5L44.7 0M44.7 30L48 13.5M48 19.5L51.9 0M51.9 30L54 19.5M54 4.5L54.9 0M54.9 30L60 4.5"/></symbol></svg>
+<section class="hero">
+  <div>
+    <h1>The numbers.</h1>
+    <div class="lead">
+      <p><b>How long MeshCore tries, what a board takes from the radio, and how much fits on it.</b> For everybody who wants to know exactly.</p>
+      <p class="go"><a href="#tries">Eight tries</a> <a href="#cost">What it takes</a> <a href="#sizes">Side by side</a></p>
+    </div>
+
+    <figure class="strip" id="strip" aria-label="Alice writes something while Bob is out of range. Left on a MeshBBS board, it waits, and Bob reads it when he is back three hours later. Sent with MeshCore alone, it’s tried eight times in 1 minute 47 seconds and then given up. When Bob is back, nobody tells him.">
+      <div class="lane kept">
+        <h2>Left on a MeshBBS board</h2>
+        <div class="wait" aria-hidden="true"><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><p>Soup is on at six. Come over, and bring your own spoon this time.</p><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg></div>
+        <p class="later">Bob is back. <span>He opens the board, and there it is.</span></p>
+      </div>
+      <div class="lane alone">
+        <h2>Sent with MeshCore alone</h2>
+        <ol class="tries" aria-hidden="true">
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>0:00</time></li>
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>0:12</time></li>
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>0:24</time></li>
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>0:35</time></li>
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>0:47</time></li>
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>1:02</time></li>
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>1:17</time></li>
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>1:32</time></li>
+          <li class="end"><b>Not delivered</b><time>1:47</time></li>
+        </ol>
+        <p class="later">Bob is back. <span>Nobody tells him.</span></p>
+      </div>
+      <p class="hours" aria-hidden="true">3 hours later</p>
+    </figure>
+  </div>
+</section>
+
+<section class="why" id="tries">
+  <div>
+    <h2>MeshCore alone: eight tries, then silence</h2>
+    <div>
+      <p>The MeshCore app sends a message up to eight times in all: four times along the route it knows, then four times to the whole mesh. The longer the message, the longer it waits for an answer in between.</p>
+      <p>On a channel there is only one try, and nothing tells you whether anyone heard it.</p>
+    </div>
+    <table>
+      <thead><tr><th scope="col">Your message</th><th scope="col">Wait between tries</th><th scope="col">Gives up after</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">10 letters</th><td>6 seconds</td><td>0:48</td></tr>
+        <tr><th scope="row">60 letters</th><td>12 to 15 seconds</td><td>1:47</td></tr>
+        <tr><th scope="row">160 letters, the longest</th><td>21 to 28 seconds</td><td>3:15</td></tr>
+      </tbody>
+    </table>
+    <p class="note">With one repeater in between, on the European preset (SF8, 62.5 kHz). The number of tries is in <a href="https://app.meshcore.nz/assets/CHANGELOG.md">the app’s changelog</a> (version 1.51, where you can also change it), and the waiting time in <a href="https://github.com/meshcore-dev/MeshCore/blob/main/examples/companion_radio/MyMesh.cpp">the firmware</a>. The app adds a short random pause.</p>
+  </div>
+</section>
+
+<section class="takes" id="cost">
+  <div>
+    <div class="cost">
+      <div>
+        <h2>What it takes from the radio</h2>
+        <p>Only what MeshCore leaves free. While nobody writes to the board, it does next to nothing.</p>
+        <p class="note">Memory and program size come from the finished firmware, compared with MeshCore’s own. We haven’t measured the battery yet.</p>
+      </div>
+      <table>
+        <thead><tr><td></td><th scope="col">In a repeater</th><th scope="col">In a handheld</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Processor</th><td colspan="2">Nothing until somebody writes, except one look around a minute</td></tr>
+          <tr><th scope="row">Airtime</th><td colspan="2">Nothing until somebody writes, and never more than 3 minutes an hour</td></tr>
+          <tr><th scope="row">Memory</th><td>97 KB. Another 103 KB stay free</td><td>About 40 KB. Another 48 KB stay free</td></tr>
+          <tr><th scope="row">Program</th><td>45 KB</td><td>36 KB</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="compare" id="sizes">
+  <div>
+    <h2>Side by side</h2>
+    <table>
+      <thead><tr><td></td><th scope="col">MicroBBS <span>in a repeater</span></th><th scope="col">NanoBBS <span>in a handheld</span></th><th scope="col">MiniBBS <span>on a Raspberry Pi</span></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Extra hardware</th><td>None</td><td>None</td><td>The Pi, and a radio just for the board</td></tr>
+        <tr><th scope="row">Room for</th><td>4,000 messages, 250 members</td><td>800 messages, 128 members</td><td>As much as fits on the card</td></tr>
+        <tr><th scope="row">Messages are kept</th><td>On the radio’s storage chip</td><td>On the radio’s storage chip, next to your contacts</td><td>On the memory card, with a backup every day</td></tr>
+        <tr><th scope="row">If the power fails</th><td>Nothing is lost</td><td>The last hour can be lost, or the last 10 minutes on a low battery. <a href="/manual#saving">Why?</a></td><td>Nothing is lost</td></tr>
+        <tr><th scope="row">You run it from</th><td>The MeshCore app, or USB</td><td>The radio’s menu, and the MeshCore app</td><td>Messages to the board, and a settings file</td></tr>
+        <tr><th scope="row">Search, weather, chatbot, your own commands</th><td>No</td><td>No</td><td>Yes</td></tr>
+        <tr><th scope="row">Uses the internet</th><td>Never</td><td>Never</td><td>Only for what needs it, if you add it</td></tr>
+      </tbody>
+    </table>
+    <h3>What about MeshCore’s own room servers?</h3>
+    <p>They keep messages too: the last 32 posts of one room, until the next restart, usually on a radio of their own. If that’s all you need, use one. MeshBBS is for more than one room, private mail, and messages that are still there after a power cut.</p>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div>
+    <p>MeshBBS is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL 3.0</a>, and <a href="https://github.com/meshbbs">all of it is on GitHub</a>. It’s an independent project and not part of MeshCore, whose firmware it builds on (MIT license).</p>
+    <p>The typeface is Sofia Sans, under the <a href="/font/OFL.txt">Open Font License</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

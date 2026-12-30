@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MeshBBS: don’t miss a message on your MeshCore mesh</title>
-<meta name="description" content="Bulletin boards for MeshCore. Posts and private mail wait on the board until you’re back in range. Runs inside a repeater or a handheld, or on a Raspberry Pi.">
+<title>MeshBBS: give your MeshCore chat a memory</title>
+<meta name="description" content="A message board inside a MeshCore radio. What people write waits there until the others are back in range. In a repeater, a USB device or a handheld, or on a Raspberry Pi.">
 <meta name="theme-color" content="#ffd21f">
 <link rel="preload" href="/font/sofia-head.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
+<script type="module" src="/pick.js"></script>
 <script type="module" src="/demo.js"></script>
 </head>
 <body>
@@ -16,18 +17,17 @@
   <div>
     <a class="mark" href="/">MeshBBS</a>
     <nav aria-label="Main">
-      <a href="/#try">See it in action</a>
-      <a href="/#versions">Versions</a>
-      <a href="/install">Install</a>
+      <a href="/#how">How it works</a>
+      <a href="/#uses">Use cases</a>
+      <a href="/#why">Why</a>
       <a href="/manual">Manual</a>
       <a href="/map">Map</a>
-      <a href="https://github.com/meshbbs">GitHub</a>
+      <a class="button" href="/#start">Get started</a>
     </nav>
   </div>
 </header>
 <main id="top">
-<svg class="defs" aria-hidden="true"><symbol id="chirp" viewBox="-1 -1 62 32" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 30L6 0M6 30L12 0M12 30L18 0M18 30L24 0M24 30L30 0M30 9.0L31.8 0M31.8 30L36 9.0M36 24.0L40.8 0M40.8 30L42 24.0M42 13.5L44.7 0M44.7 30L48 13.5M48 19.5L51.9 0M51.9 30L54 19.5M54 4.5L54.9 0M54.9 30L60 4.5"/></symbol>
-<symbol id="alice" viewBox="0 0 40 40"><path fill="#e7c6ef" d="M0 0h40v40H0z"/><path fill="#5a2d1a" d="M20 5.500c-7.600 0-11.500 5.300-11.500 12.500V31h23V18c0-7.200-3.900-12.500-11.500-12.500z"/><path fill="#8e24aa" d="M5 40c.8-7 6.500-10 15-10s14.200 3 15 10z"/><path fill="#efbf98" d="M16.500 25h7v6.200c0 1.500-1.500 2.800-3.500 2.800s-3.500-1.300-3.500-2.800z"/><path fill="#f8d2b0" d="M12.300 18.500c0-5 3.200-8 7.700-8s7.700 3 7.700 8c0 5.500-3.500 9.700-7.700 9.700s-7.700-4.200-7.700-9.700z"/><path fill="#5a2d1a" d="M11.500 19c.3-6 4-10 9-10 4.500 0 7.700 3.500 8 9.500-4.500-.3-8-2-10-5.500-1.300 3-3.500 5-7 6z"/><g fill="#2b1a14"><circle cx="16.800" cy="20" r="1.100"/><circle cx="23.200" cy="20" r="1.100"/></g><path fill="none" stroke="#2b1a14" stroke-width="1.200" stroke-linecap="round" d="M17.300 23.700c1.600 1.500 3.800 1.500 5.400 0"/></symbol>
+<svg class="defs" aria-hidden="true"><symbol id="alice" viewBox="0 0 40 40"><path fill="#e7c6ef" d="M0 0h40v40H0z"/><path fill="#5a2d1a" d="M20 5.500c-7.600 0-11.500 5.300-11.500 12.500V31h23V18c0-7.200-3.900-12.500-11.500-12.500z"/><path fill="#8e24aa" d="M5 40c.8-7 6.500-10 15-10s14.200 3 15 10z"/><path fill="#efbf98" d="M16.500 25h7v6.200c0 1.500-1.500 2.800-3.500 2.800s-3.500-1.300-3.500-2.800z"/><path fill="#f8d2b0" d="M12.300 18.500c0-5 3.200-8 7.700-8s7.700 3 7.700 8c0 5.500-3.500 9.700-7.700 9.700s-7.700-4.200-7.700-9.700z"/><path fill="#5a2d1a" d="M11.500 19c.3-6 4-10 9-10 4.500 0 7.700 3.500 8 9.500-4.500-.3-8-2-10-5.500-1.300 3-3.500 5-7 6z"/><g fill="#2b1a14"><circle cx="16.800" cy="20" r="1.100"/><circle cx="23.200" cy="20" r="1.100"/></g><path fill="none" stroke="#2b1a14" stroke-width="1.200" stroke-linecap="round" d="M17.300 23.700c1.600 1.500 3.800 1.500 5.400 0"/></symbol>
 <symbol id="bob" viewBox="0 0 40 40"><path fill="#b5e3dc" d="M0 0h40v40H0z"/><path fill="#00796b" d="M5 40c.8-7 6.500-10 15-10s14.200 3 15 10z"/><path fill="#c98d5e" d="M16.500 25h7v6.200c0 1.500-1.500 2.800-3.500 2.800s-3.500-1.300-3.500-2.800z"/><path fill="#dda574" d="M12 17h16v3.500c0 5-3.500 8.500-8 8.500s-8-3.500-8-8.500z"/><path fill="#33211a" d="M12 19.500c1 2.200 2.500 3 4.500 2.700 2.300-.4 4.700-.4 7 0 2 .3 3.500-.5 4.500-2.700v2c0 5.500-3.500 9-8 9s-8-3.500-8-9z"/><path fill="none" stroke="#dda574" stroke-width="1.300" stroke-linecap="round" d="M17.600 25c1.500 1.200 3.300 1.200 4.800 0"/><g fill="#22140f"><circle cx="16.800" cy="19.300" r="1.100"/><circle cx="23.200" cy="19.300" r="1.100"/></g><path fill="#d84315" d="M11.300 15.500C11.300 9.500 15 6 20 6s8.700 3.500 8.700 9.500z"/><rect fill="#bf360c" x="10.300" y="13.300" width="19.400" height="4" rx="1.600"/><circle fill="#ffab91" cx="20" cy="5.700" r="2.200"/></symbol>
 <symbol id="people" viewBox="0 0 24 24"><circle cx="8.500" cy="8.500" r="3.200"/><circle cx="16.500" cy="9" r="2.600"/><path d="M2 19c0-3.600 2.900-5.400 6.500-5.400S15 15.400 15 19zM16.300 19c0-2.200-.7-3.900-1.900-5.100.7-.2 1.400-.3 2.100-.3 3 0 5.500 1.500 5.500 5.400z"/></symbol>
 <symbol id="tower" viewBox="0 0 24 24"><path d="M12 9.500 8.500 21h7zM10.700 14h2.600M9.700 17.500h4.600M8.600 10.400a4.500 4.500 0 1 1 6.800 0M5.700 12.800a8.300 8.300 0 1 1 12.600 0" fill="none" stroke="currentColor" stroke-width="1.800"/><circle cx="12" cy="7.500" r="1.700"/></symbol>
@@ -35,57 +35,31 @@
 <symbol id="send" viewBox="0 0 24 24"><path d="M3 20.500 21.500 12 3 3.500V10l12 2-12 2z"/></symbol>
 </svg>
 
-<section class="hero">
-  <div>
-    <h1>MeshBBS makes sure you don’t miss a message.</h1>
-    <div class="lead">
-      <p><b>It’s a bulletin board on your mesh. Posts in its rooms and your private mail wait there until you’re back in range,</b> an hour later or a week later. MeshCore alone gives up on a message in about two minutes.</p>
-      <p class="go"><a class="button" href="#try">See it in action</a> <a href="#radios">Does it run on my radio?</a></p>
-    </div>
-
-    <figure class="strip" id="strip" aria-label="Alice writes something while Bob is out of range. Left on a MeshBBS board, it waits, and Bob reads it when he is back three hours later. Sent with MeshCore alone, it’s tried eight times in 1 minute 47 seconds and then given up. When Bob is back, nobody tells him.">
-      <div class="lane kept">
-        <h2>Left on a MeshBBS board</h2>
-        <div class="wait" aria-hidden="true"><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><p>Soup is on at six. Come over, and bring your own spoon this time.</p><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg></div>
-        <p class="later">Bob is back. <span>He opens the board, and there it is.</span></p>
-      </div>
-      <div class="lane alone">
-        <h2>Sent with MeshCore alone</h2>
-        <ol class="tries" aria-hidden="true">
-          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>0:00</time></li>
-          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>0:12</time></li>
-          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>0:24</time></li>
-          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>0:35</time></li>
-          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>0:47</time></li>
-          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>1:02</time></li>
-          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>1:17</time></li>
-          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><time>1:32</time></li>
-          <li class="end"><b>Not delivered</b><time>1:47</time></li>
-        </ol>
-        <p class="later">Bob is back. <span>Nobody tells him.</span></p>
-      </div>
-      <p class="hours" aria-hidden="true">3 hours later</p>
-    </figure>
+<section class="picture" data-picks>
+  <div class="head">
+    <h1>Give your MeshCore chat a memory</h1>
+    <p>MeshBBS is a message board inside a MeshCore radio. What Alice writes waits there until Bob is back. No internet needed.</p>
   </div>
-</section>
-
-<section class="why" id="why">
-  <div>
-    <h2>Why do you need MeshBBS?</h2>
-    <div>
-      <h3>MeshCore alone: eight tries, then silence</h3>
-      <p>The MeshCore app sends a message up to eight times in all: four times along the route it knows, then four times to the whole mesh. The longer the message, the longer it waits for an answer in between.</p>
-      <p>On a channel there is only one try, and nothing tells you whether anyone heard it.</p>
+  <div class="scene" tabindex="0" role="group" aria-label="The picture">
+    <svg viewBox="0 0 1200 500" role="img" aria-label="A town with a radio on a roof. Alice stands on the left. Bob is on the right, behind a mountain, until he comes back.">
+      <path class="hill" d="M780 440L960 130l80 105 50-65 175 270z"/><path fill="#fff" d="M960 130l-35 60 25-6 16 18 18-18 18 2zM1090 170l-21 27 19-3 12 12 12-3z"/>
+      <path d="M-900 470C-600 470-140 446 0 424 140 402 300 384 430 392 600 402 700 428 820 424 960 418 1060 402 1200 410 1340 418 1600 440 2100 440V502H-900z"/>
+      <path class="line" stroke-width="4" d="M296 394v-64l38-32 38 32v60zM380 396V262l52-48 52 48v136zM494 398v-62l34-30 34 30v66z"/>
+      <path d="M404 290h20v22h-20zM440 290h20v22h-20zM404 332h20v22h-20zM440 332h20v22h-20zM324 346h20v20h-20zM518 350h20v20h-20z"/>
+      <path d="M429 92h6v124h-6zM420 146h24v38h-24z"/><path class="line" stroke-width="5" d="M432 200l38-12"/><path class="line" stroke-width="4" d="M452 176l48-16 9 36-48 16z"/><path class="line" stroke-width="2.5" d="M476 168l9 36M456.500 194l48-15.500"/>
+      <path d="M640 342L616 398H664zM636 396h8v20h-8zM692 336.5L662 406.5H722zM687 404h10v25h-10zM742 361L720.4 411.4H763.6zM738.4 409.6h7.2v18h-7.2zM40 350L16 406H64zM36 404h8v20h-8zM228 342L208.8 386.8H247.2zM224.8 385.2h6.4v16h-6.4z"/>
+      <g><circle cx="120" cy="344" r="15"/><path d="M103 410v-30a17 17 0 0 1 34 0v30z"/><rect class="line" x="132" y="366" width="12" height="20" rx="2" stroke-width="2"/></g><text class="name" x="120" y="456">Alice</text><text class="name" x="432" y="456">The board</text>
+      <g data-for="1"><path class="signal" d="M150 330L408 158"/><path class="line" d="M16 132h322v54H132l-12 18-12-18H16z"/><text x="177" y="167">Soup is on at six. Come over.</text><g opacity="0.45"><circle cx="1130" cy="346" r="15"/><path d="M1113 412v-30a17 17 0 0 1 34 0v30z"/><rect class="line" x="1142" y="368" width="12" height="20" rx="2" stroke-width="2"/></g><text class="name" x="1130" y="456">Bob</text></g>
+      <g data-for="2" hidden><path d="M470 64h350v54H470v12l-24-10 24-20z"/><text class="kept" x="645" y="99">Soup is on at six. Come over.</text><text class="later" x="470" y="52">3 hours later</text><g opacity="0.45"><circle cx="1130" cy="346" r="15"/><path d="M1113 412v-30a17 17 0 0 1 34 0v30z"/><rect class="line" x="1142" y="368" width="12" height="20" rx="2" stroke-width="2"/></g><text class="name" x="1130" y="456">Bob</text></g>
+      <g data-for="3" hidden><path class="signal" d="M466 112L842 318"/><path class="line" d="M836 232h330v54H884l-12 18-12-18H836z"/><text x="1001" y="267">Soup is on at six. Come over.</text><g><circle cx="870" cy="358" r="15"/><path d="M853 424v-30a17 17 0 0 1 34 0v30z"/><rect class="line" x="882" y="380" width="12" height="20" rx="2" stroke-width="2"/></g><text class="name" x="870" y="466">Bob</text></g>
+    </svg>
+  </div>
+  <div class="story" id="how">
+    <div role="group" aria-label="How it works">
+      <button type="button" data-pick="1" aria-pressed="true"><b>1. Alice writes</b> <span>She uses the MeshCore app she already has. Bob is behind the mountain.</span></button>
+      <button type="button" data-pick="2" aria-pressed="false"><b>2. The board keeps it</b> <span>MeshCore alone would have given up after about two minutes.</span></button>
+      <button type="button" data-pick="3" aria-pressed="false"><b>3. Bob is back</b> <span>He opens the board, and there it is. An hour later or a week later.</span></button>
     </div>
-    <table>
-      <thead><tr><th scope="col">Your message</th><th scope="col">Wait between tries</th><th scope="col">Gives up after</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">10 letters</th><td>6 seconds</td><td>0:48</td></tr>
-        <tr><th scope="row">60 letters</th><td>12 to 15 seconds</td><td>1:47</td></tr>
-        <tr><th scope="row">160 letters, the longest</th><td>21 to 28 seconds</td><td>3:15</td></tr>
-      </tbody>
-    </table>
-    <p class="note">With one repeater in between, on the European preset (SF8, 62.5 kHz). The number of tries is in <a href="https://app.meshcore.nz/assets/CHANGELOG.md">the app’s changelog</a> (version 1.51, where you can also change it), and the waiting time in <a href="https://github.com/meshcore-dev/MeshCore/blob/main/examples/companion_radio/MyMesh.cpp">the firmware</a>. The app adds a short random pause.</p>
   </div>
 </section>
 
@@ -151,136 +125,99 @@
   </div>
 </section>
 
-<section class="get" id="radios">
+<section class="places" id="uses">
   <div>
-    <h2>Does it run on my radio?</h2>
-    <table>
-      <thead><tr><th scope="col">Chips</th><th scope="col">For example</th><th scope="col">Today</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">nRF52840 <span>with SX1262</span></th><td><b>Handhelds:</b> Seeed Wio Tracker L1 and L1 Pro<br><b>Repeaters:</b> Seeed SenseCAP Solar Node P1 and P1 Pro, XIAO nRF52840 with Wio-SX1262</td><td><b>In testing.</b> The first one runs on a SenseCAP P1 Pro. No download yet. <a href="https://github.com/meshbbs/meshbbs-firmware">Follow the tests</a></td></tr>
-        <tr><th scope="row">ESP32-S3 <span>with SX1262</span></th><td><b>Repeaters:</b> Seeed XIAO ESP32-S3 with Wio-SX1262</td><td><b>Yes,</b> with an earlier version. <a href="/install#xiao">Install it</a></td></tr>
-        <tr><th scope="row">Raspberry Pi <span>BCM2835 to BCM2712, RP3A0</span></th><td>Pi Zero, Zero 2 W, 3, 4 and 5, with any MeshCore radio on USB</td><td><b>Yes.</b> <a href="/install#pi">Install MiniBBS</a></td></tr>
-      </tbody>
-    </table>
-    <p><b>The same chips in another radio?</b> Then it’s possible, but it needs a file of its own, because every radio is wired differently. The RAK WisMesh Pocket V3 is next. Others with an nRF52840 are the RAK4631, Heltec T114 and LilyGO T-Echo, and with an ESP32-S3 the Heltec V3 and LilyGO T-Deck. <a href="https://github.com/meshbbs/meshbbs-nano/issues/new?title=Please%20support%20...">Tell us which one you have.</a></p>
+    <h2 id="versions">One board, four places</h2>
+    <ul>
+      <li class="roof"><img src="/photo/repeater.webp" width="1400" height="1048" alt="A solar repeater on a flat roof high above a town" loading="lazy"><h3><a href="/repeater">On the roof</a></h3><p>For a town or a club. It sits in the repeater that everybody already reaches, and saves half the airtime.</p><p class="today test">In testing</p></li>
+      <li class="backpack"><img src="/photo/dongle.webp" width="717" height="2000" alt="A small black radio with a USB plug and an antenna" loading="lazy"><h3><a href="/dongle">In a backpack</a></h3><p>For a camp or an event. A dongle and a power bank, hung up in a tree.</p><p class="today now">Install it today</p></li>
+      <li class="pocket"><img src="/photo/handheld.webp" width="1400" height="1050" alt="A white handheld radio with an antenna and a small screen" loading="lazy"><h3><a href="/handheld">In a pocket</a></h3><p>For a hike or an exercise. Switch it on in the radio’s menu when you need it.</p><p class="today">Coming</p></li>
+      <li class="table"><img src="/photo/pi-zero.webp" width="1400" height="787" alt="A Raspberry Pi Zero 2 W from above" loading="lazy"><h3><a href="/pi">At home</a></h3><p>For people who like to tinker. Search, weather, and the map of your mesh.</p><p class="today now">Install it today</p></li>
+    </ul>
   </div>
 </section>
 
-<section class="versions" id="versions">
+<section class="reason" id="why">
   <div>
-    <div class="intro">
-      <h2>No extra box on the roof</h2>
-      <p>A bulletin board usually means a computer, a second radio and a power supply, somewhere high up. We put ours inside the radio that is already there. It’s MeshCore’s own firmware with a board added, so your repeater still repeats, your handheld still works with the app, and both keep getting MeshCore’s updates.</p>
-      <p class="note">All of this is new. The version for repeaters started on its first real radio, a SenseCAP P1 Pro, on 29 December 2026. The one for handhelds has only run in a simulation. The files come out when both have proved themselves.</p>
-    </div>
-
-    <article class="micro" id="micro">
-      <figure><img src="/photo/repeater.webp" width="1400" height="1048" alt="A solar repeater on a flat roof high above a town, under a blue sky" loading="lazy"><figcaption>A MeshCore repeater at amateur radio station DB0IL. It’s built on a RAK4631, which we don’t support yet.</figcaption></figure>
-      <div>
-        <h3>MicroBBS <span>in a repeater</span></h3>
-        <p>For a board that people can count on. A repeater is always on and already reaches everyone around it. You run the board from the MeshCore app, on an admin page with a password. <a href="/repeater">What it’s good for, and why it saves airtime</a></p>
-        <table class="chips-table">
-          <thead><tr><th scope="col">Chips</th><th scope="col">Radio</th><th scope="col">Status</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">nRF52840<br>SX1262</th><td>SenseCAP Solar Node P1 and P1 Pro<br>Seeed XIAO nRF52840 with Wio-SX1262</td><td>In testing on a P1 Pro, no download yet</td></tr>
-            <tr><th scope="row">ESP32-S3<br>SX1262</th><td>Seeed XIAO ESP32-S3 with Wio-SX1262<br><a href="/dongle">Also as a board on a USB dongle</a></td><td><a href="/install#xiao">Install now</a>: an earlier version, which needs the radio to itself</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </article>
-
-    <article class="nano" id="nano">
-      <figure><img src="/photo/handheld.webp" width="1400" height="1050" alt="A white handheld radio with an antenna and a small screen, standing on a roof" loading="lazy"><figcaption>The Wio Tracker L1 Pro, on the same roof.</figcaption></figure>
-      <div>
-        <h3>NanoBBS <span>in a handheld</span></h3>
-        <p>For a trip, an event, or the day everything else is down. You turn the board on and off in the radio’s own menu. People nearby can leave messages for each other, with nothing but the radios in their pockets. <a href="/handheld">What it’s good for</a></p>
-        <table class="chips-table">
-          <thead><tr><th scope="col">Chips</th><th scope="col">Radio</th><th scope="col">Status</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">nRF52840<br>SX1262</th><td>Seeed Wio Tracker L1 and L1 Pro</td><td>Simulation only, no download yet</td></tr>
-            <tr><th scope="row">nRF52840<br>SX1262</th><td>RAK WisMesh Pocket V3</td><td>Planned</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </article>
-
-    <div class="cost">
-      <div>
-        <h3>What it takes from the radio</h3>
-        <p>Only what MeshCore leaves free. While nobody writes to the board, it does next to nothing.</p>
-        <p class="note">Memory and program size come from the finished firmware, compared with MeshCore’s own. We haven’t measured the battery yet.</p>
-      </div>
-      <table>
-        <thead><tr><td></td><th scope="col">In a repeater</th><th scope="col">In a handheld</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Processor</th><td colspan="2">Nothing until somebody writes, except one look around a minute</td></tr>
-          <tr><th scope="row">Airtime</th><td colspan="2">Nothing until somebody writes, and never more than 3 minutes an hour</td></tr>
-          <tr><th scope="row">Memory</th><td>97 KB. Another 103 KB stay free</td><td>About 40 KB. Another 48 KB stay free</td></tr>
-          <tr><th scope="row">Program</th><td>45 KB</td><td>36 KB</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <h2>We made it because a mesh forgets, and a computer on the roof is too much.</h2>
+    <p>MeshCore carries messages from radio to radio. Whoever is out of range misses them, and nobody tells them.</p>
+    <p>Keeping them used to take a computer, a second radio and a power supply. MeshBBS fits into the radio that’s already there, next to everything MeshCore does. <a href="/numbers">The numbers</a></p>
   </div>
 </section>
 
-<section class="mini" id="mini">
+<section class="start" id="start" data-picks>
   <div>
-    <figure><img src="/photo/pi-zero.webp" width="1400" height="787" alt="A Raspberry Pi Zero 2 W from above" loading="lazy"></figure>
-    <div class="what">
-      <h2>MiniBBS, the full board on a Pi Zero</h2>
-      <p>Plug a MeshCore radio into a Raspberry Pi, and the board gets room for everything else. It takes 3 MB of memory, so the oldest Pi Zero in your drawer will do.</p>
-      <table class="chips-table">
-        <thead><tr><th scope="col">Chip</th><th scope="col">Raspberry Pi</th><th scope="col">Status</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">RP3A0</th><td>Zero 2 W</td><td rowspan="4"><a href="/install#pi">Install now</a></td></tr>
-          <tr><th scope="row">BCM2835</th><td>Zero, Zero W, 1</td></tr>
-          <tr><th scope="row">BCM2836, BCM2837</th><td>2, 3</td></tr>
-          <tr><th scope="row">BCM2711, BCM2712</th><td>4, 5</td></tr>
-        </tbody>
-      </table>
-      <p class="note">With any radio that runs MeshCore’s companion firmware, on USB, Wi-Fi or Bluetooth. Tested on an emulated Pi with a simulated radio so far.</p>
-    </div>
-    <div class="extras">
-      <div>
-        <h3>Useful</h3>
-        <ul>
-          <li>Search everything that was ever posted</li>
-          <li>Weather, or <a href="/manual#plugins">any small program of yours</a> as a command</li>
-          <li>See your area on <a href="/map">the map of links and repeaters</a>, and get an email when a repeater goes silent</li>
-          <li>A backup every day</li>
-          <li>English and Polish</li>
-        </ul>
+    <h2>Get started: what do you have?</h2>
+    <div class="ways">
+      <div class="have" role="group" aria-label="What do you have?">
+        <button type="button" data-pick="radio" aria-pressed="false">Just my radio and the app</button>
+        <button type="button" data-pick="usb" aria-pressed="true">A USB device</button>
+        <button type="button" data-pick="pi" aria-pressed="false">A Raspberry Pi</button>
+        <button type="button" data-pick="repeater" aria-pressed="false">A SenseCAP repeater</button>
+        <button type="button" data-pick="handheld" aria-pressed="false">A Wio Tracker L1</button>
       </div>
-      <div>
-        <h3>Less useful</h3>
-        <p>Hurtz, an AI with too much time on his hands. This is one of his real answers:</p>
-        <ol class="chat">
-          <li class="mine">HURTZ Is a balcony antenna enough?</li>
-          <li>Enough for what - reaching me? I'm on a hill; your balcony has one job and it's already jealous of my solar panel.</li>
-        </ol>
-        <p class="note">Only if you <a href="/manual#chatbot">add him</a>, and he needs the internet.</p>
+      <div class="answers" aria-live="polite">
+        <div class="answer" data-for="radio" hidden>
+          <h3>Write on a board near you</h3>
+          <p><b>You need:</b> Nothing else. There’s nothing to install.</p>
+          <ol>
+            <li><b>Find the board</b> in the contacts of your MeshCore app. It’s there as soon as your radio has heard it.</li>
+            <li><b>Join.</b> Send it <code>REGISTER</code> and your name.</li>
+            <li><b>Wait until somebody lets you in.</b> Then write, and read what you missed.</li>
+          </ol>
+          <p><a class="button" href="/manual">What you can send it</a></p>
+          <p class="note">No board near you? Then yours could be the first.</p>
+        </div>
+        <div class="answer" data-for="usb">
+          <h3>A board in your backpack</h3>
+          <p class="today now">Install it today</p>
+          <p><b>You need:</b> A XIAO ESP32-S3 with Wio-SX1262, and a power bank</p>
+          <ol>
+            <li><b>Plug it into your computer</b> and install the board. It’s two commands to copy.</li>
+            <li><b>Give it a name and your region</b> in the MeshCore web app, and mark your own phone as a favourite there.</li>
+            <li><b>Say hello.</b> Send the board <code>REGISTER</code> and your name. It answers that you’re in charge.</li>
+          </ol>
+          <p><a class="button" href="/install#xiao">Set up a dongle</a></p>
+          <p class="note">An earlier version of MeshBBS. It has run in an emulator, and we’d like to hear about yours.</p>
+        </div>
+        <div class="answer" data-for="pi" hidden>
+          <h3>A board on a Raspberry Pi</h3>
+          <p class="today now">Install it today</p>
+          <p><b>You need:</b> Any Raspberry Pi, and a MeshCore radio on USB</p>
+          <ol>
+            <li><b>Prepare the radio.</b> Install MeshCore’s “Companion USB” on it, give it a name, mark your own phone as a favourite, and plug it into the Pi.</li>
+            <li><b>Install the board</b> with a few commands to copy.</li>
+            <li><b>Say hello.</b> Send the board <code>REGISTER</code> and your name. It answers that you’re in charge.</li>
+          </ol>
+          <p><a class="button" href="/install#pi">Set up a Raspberry Pi</a></p>
+          <p class="note">It takes 3 MB of memory, so the oldest Pi Zero will do.</p>
+        </div>
+        <div class="answer" data-for="repeater" hidden>
+          <h3>A board on your repeater</h3>
+          <p class="today test">In testing</p>
+          <p><b>You need:</b> A SenseCAP Solar Node P1 Pro</p>
+          <ol>
+            <li><b>Copy one file onto it.</b> Press reset twice, and the radio shows up on your computer like a USB stick.</li>
+            <li><b>Switch the board on</b> on the repeater’s admin page: send <code>bbs password</code> and a password you choose.</li>
+            <li><b>Say hello.</b> Send the board <code>REGISTER</code> and your name. It answers that you’re in charge.</li>
+          </ol>
+          <p><a class="button" href="https://github.com/meshbbs/meshbbs-firmware">Follow the tests</a></p>
+          <p class="note">It runs on our own P1 Pro. The download comes when it has proved itself.</p>
+        </div>
+        <div class="answer" data-for="handheld" hidden>
+          <h3>A board in your pocket</h3>
+          <p class="today">Coming</p>
+          <p><b>You need:</b> A Seeed Wio Tracker L1 or L1 Pro</p>
+          <ol>
+            <li><b>Copy one file onto it.</b> Press reset twice, and the radio shows up on your computer like a USB stick.</li>
+            <li><b>Switch the board on</b> in the radio’s menu, on the page BBS. It shows you the password.</li>
+            <li><b>Say hello.</b> Send the board <code>REGISTER</code> and your name. It answers that you’re in charge.</li>
+          </ol>
+          <p><a class="button" href="https://github.com/meshbbs/meshbbs-firmware">Follow the tests</a></p>
+          <p class="note">It’s built, and hasn’t run on a real radio yet.</p>
+        </div>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="compare" id="sizes">
-  <div>
-    <h2>Side by side</h2>
-    <table>
-      <thead><tr><td></td><th scope="col">MicroBBS <span>in a repeater</span></th><th scope="col">NanoBBS <span>in a handheld</span></th><th scope="col">MiniBBS <span>on a Raspberry Pi</span></th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Extra hardware</th><td>None</td><td>None</td><td>The Pi, and a radio just for the board</td></tr>
-        <tr><th scope="row">Room for</th><td>4,000 messages, 250 members</td><td>800 messages, 128 members</td><td>As much as fits on the card</td></tr>
-        <tr><th scope="row">Messages are kept</th><td>On the radio’s storage chip</td><td>On the radio’s storage chip, next to your contacts</td><td>On the memory card, with a backup every day</td></tr>
-        <tr><th scope="row">If the power fails</th><td>Nothing is lost</td><td>The last hour can be lost, or the last 10 minutes on a low battery. <a href="/manual#saving">Why?</a></td><td>Nothing is lost</td></tr>
-        <tr><th scope="row">You run it from</th><td>The MeshCore app, or USB</td><td>The radio’s menu, and the MeshCore app</td><td>Messages to the board, and a settings file</td></tr>
-        <tr><th scope="row">Search, weather, chatbot, your own commands</th><td>No</td><td>No</td><td>Yes</td></tr>
-        <tr><th scope="row">Uses the internet</th><td>Never</td><td>Never</td><td>Only for what needs it, if you add it</td></tr>
-      </tbody>
-    </table>
-    <h3>What about MeshCore’s own room servers?</h3>
-    <p>They keep messages too: the last 32 posts of one room, until the next restart, usually on a radio of their own. If that’s all you need, use one. MeshBBS is for more than one room, private mail, and messages that are still there after a power cut.</p>
   </div>
 </section>
 

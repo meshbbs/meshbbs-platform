@@ -34,12 +34,32 @@ test("links to the old front page still arrive", () => {
     assert.ok(!ids["index.html"].includes(from), from);
     if (id) assert.ok(ids[`${page}.html`].includes(id), from);
   }
-  for (const old of ["install", "radio", "dfu", "setup", "pi", "bluetooth", "update", "commands", "join", "plugins", "chatbot"]) assert.ok(moved.some((m) => m[1] === old), old);
-  assert.ok(ids["index.html"].includes("try") && ids["index.html"].includes("sizes"));
+  for (const old of ["install", "radio", "dfu", "setup", "pi", "bluetooth", "update", "commands", "join", "plugins", "chatbot", "radios", "sizes", "micro", "nano", "mini"]) assert.ok(moved.some((m) => m[1] === old), old);
+  for (const here of ["try", "versions", "why", "promise", "help"]) assert.ok(ids["index.html"].includes(here), here);
 });
 
 test("pages keep to the site's own security rules", () => {
   for (const page of pages) assert.ok(!/ style="|<script>|<style| on[a-z]+="/.test(read(page)), page);
+});
+
+test("every button on the front page shows something, and one of them is on", () => {
+  const groups = read("index.html").split(" data-picks>").slice(1).map((g) => g.split("\n</section>")[0]);
+  assert.equal(groups.length, 2);
+  for (const g of groups) {
+    const buttons = [...g.matchAll(/data-pick="(\w+)" aria-pressed="(\w+)"/g)];
+    const parts = [...g.matchAll(/data-for="(\w+)"( hidden)?/g)];
+    assert.deepEqual(buttons.map((b) => b[1]), parts.map((p) => p[1]));
+    assert.deepEqual(buttons.map((b) => b[2] === "true"), parts.map((p) => !p[2]));
+    assert.equal(parts.filter((p) => !p[2]).length, 1);
+  }
+});
+
+test("photos don't say where they were taken", () => {
+  for (const f of readdirSync(new URL("photo/", files))) {
+    assert.ok(f.endsWith(".webp"), f);
+    const photo = readFileSync(new URL(`photo/${f}`, files));
+    for (let at = 12; at < photo.length; at += 8 + photo.readUInt32LE(at + 4) + (photo.readUInt32LE(at + 4) % 2)) assert.ok(!["EXIF", "XMP "].includes(photo.toString("latin1", at, at + 4)), f);
+  }
 });
 
 test("MeshCore waits as long as we say", () => {
@@ -49,14 +69,14 @@ test("MeshCore waits as long as we say", () => {
   const direct = (letters) => (500 + (6 * packet(letters) + 250) * 2) / 1000;
   const flood = (letters) => (500 + 16 * packet(letters)) / 1000;
   const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  const html = read("index.html");
+  const html = read("numbers.html");
   for (const n of [10, 60, 160]) {
     const [, wait, end] = new RegExp(`<th scope="row">${n} letters[^<]*</th><td>([^<]*)</td><td>([^<]*)<`).exec(html);
     assert.equal(end, clock(4 * direct(n) + 4 * flood(n)), `${n} letters`);
     const [low, high = low] = wait.match(/\d+/g).map(Number);
     assert.ok(Math.abs(direct(n) - low) <= 0.6 && Math.abs(flood(n) - high) <= 0.6, `${n} letters: ${direct(n)} to ${flood(n)}`);
   }
-  // The drawing at the top, with the message that is in it
+  // The strip, with the message that is in it
   const message = /<div class="wait"[^>]*>.*?<p>([^<]*)</.exec(html)[1];
   const drawn = [.../<ol class="tries"[^]*?<\/ol>/.exec(html)[0].matchAll(/<time>([\d:]+)</g)].map((m) => m[1]);
   const at = [0];
