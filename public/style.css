@@ -289,6 +289,7 @@ main > .start { background: var(--yellow); }
 .ways { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: 1.75rem; align-items: start; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
 .have { display: grid; gap: 0.65rem; }
 .have button { min-height: 3.75rem; padding: 0.6rem 1.25rem; text-align: left; font-weight: 800; font-size: 1.3rem; color: #000; background: #fff; border: 3px solid #000; border-radius: 0; }
+.have p { margin: 0.9rem 0 0; font-weight: 700; }
 .have button:hover { background: var(--pale); border-color: #000; }
 .have button[aria-pressed="true"] { color: #fff; background: #000; }
 .answers { min-height: 34rem; }
