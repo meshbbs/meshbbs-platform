@@ -252,6 +252,7 @@ main > .help { background: var(--yellow); }
 main > .promise { background: #000; color: #fff; }
 .promise a:hover { color: #000; background: var(--yellow); }
 .promise .big { max-width: 24ch; font-family: Head, sans-serif; font-weight: 900; font-size: clamp(1.75rem, 4vw, 3.25rem); line-height: 1.05; color: var(--yellow); text-wrap: balance; margin: 0; }
+.promise .how { max-width: 44ch; font-size: 1.25rem; margin: 1rem 0 0; }
 .terms { display: grid; gap: 2rem var(--gap); margin-top: clamp(2rem, 4vw, 3.5rem); }
 @media (min-width: 45rem) { .terms { grid-template-columns: 1fr 1fr; } }
 .terms > div { border-top: 2px solid #fff; padding-top: 1rem; }
