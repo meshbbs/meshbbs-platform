@@ -47,14 +47,17 @@
 <section id="commands">
       <h2>For everyone</h2>
       <p>NanoBBS and MicroBBS are a room in the MeshCore app. Log in, with the password left empty unless the owner gave you one, and what you missed comes by itself. Write something, and all members can read it.</p>
+      <h3>Users and guests</h3>
+      <p><b>If the owner gave you the user password,</b> you are a user. Private messages and what is new in private rooms come by themselves, also if your radio was off when they were written: the board tries again every hour, and after half a day every four hours. Your account stays, and after a restart of the board you don’t have to log in again.</p>
+      <p><b>Everybody else is a guest,</b> once somebody in charge lets them in. For half an hour after you log in or write, new messages come by themselves. After that, log in or send <code>N</code>. Accounts of guests are deleted after 60 days without use, and the board warns you a week before.</p>
       <table>
         <tbody>
-        <tr><th scope="row">REGISTER name</th><td>Join. Then somebody in charge lets you in</td></tr>
+        <tr><th scope="row">REGISTER name</th><td>Join. Users are in at once, guests wait until somebody in charge lets them in. The board takes 8 new guests in 24 hours, and says how long to wait</td></tr>
         <tr><th scope="row">M name text</th><td>Private: only for that person</td></tr>
         <tr><th scope="row">M</th><td>New mail, or the latest again</td></tr>
-        <tr><th scope="row">N</th><td>Is there anything new? For half an hour after you log in or write, it also comes by itself</td></tr>
+        <tr><th scope="row">N</th><td>Is there anything new? Then it comes</td></tr>
         <tr><th scope="row">R</th><td>Read back. R 40 starts from number 40</td></tr>
-        <tr><th scope="row">K</th><td>List rooms</td></tr>
+        <tr><th scope="row">K</th><td>List rooms. Guests don’t see private ones</td></tr>
         <tr><th scope="row">C 3</th><td>Enter room 3. From then on, what you write goes there</td></tr>
         <tr><th scope="row">D</th><td>Show your latest message. D 12 deletes number 12</td></tr>
         <tr><th scope="row">MESH</th><td>What the radio hears: repeaters and hops</td></tr>
@@ -76,19 +79,24 @@
     </section>
     <section id="staff">
       <h2>For the people in charge</h2>
-      <p>The sysop runs the board, and can make other members aides.</p>
+      <p>The sysop runs the board: whoever joins after logging in with the admin password. A sysop can make other members admins.</p>
       <table>
         <tbody>
         <tr><th scope="row">P</th><td>Who is waiting to join</td></tr>
-        <tr><th scope="row">V name</th><td>Let someone in, or back in</td></tr>
+        <tr><th scope="row">V name</th><td>Let someone in, or back in. An admin becomes an ordinary member again (sysop only)</td></tr>
         <tr><th scope="row">BAN name</th><td>Stop answering someone</td></tr>
         <tr><th scope="row">D 12</th><td>Delete anyone’s post in a room</td></tr>
-        <tr><th scope="row">.A name</th><td>Make someone an aide (sysop only)</td></tr>
-        <tr><th scope="row">.C name</th><td>Create a room (sysop only)</td></tr>
+        <tr><th scope="row">.A name</th><td>Make someone an admin (sysop only)</td></tr>
+        <tr><th scope="row">U</th><td>List all accounts, what they are, and how many days ago they were last used (sysop only)</td></tr>
+        <tr><th scope="row">.U name</th><td>Make a guest a user (sysop only)</td></tr>
+        <tr><th scope="row">.S name</th><td>Keep a guest’s account for good. Send it again to undo that (sysop only)</td></tr>
+        <tr><th scope="row">.C name</th><td>Create a room for everyone (sysop only)</td></tr>
+        <tr><th scope="row">.P name</th><td>Create a private room, only for users and the people in charge, or make a room private (sysop only)</td></tr>
         <tr><th scope="row">.AD</th><td>Announce the board, so new people can find it (sysop only)</td></tr>
         <tr><th scope="row">.UP</th><td>Get ready for an update over Wi-Fi (sysop only, XIAO ESP32-S3)</td></tr>
       </tbody>
       </table>
+      <p><code>U</code>, <code>.U</code>, <code>.S</code> and <code>.P</code> are for NanoBBS and MicroBBS.</p>
     </section>
     <section id="app">
       <h2>Manage it from the app</h2>
@@ -97,13 +105,16 @@
         <tbody>
           <tr><th scope="row">set name Hill board</th><td>Name the board</td></tr>
           <tr><th scope="row">password …</th><td>Change the admin password</td></tr>
-          <tr><th scope="row">set guest.password …</th><td>Ask everybody for a password. Empty lets everybody in</td></tr>
+          <tr><th scope="row">set user.password …</th><td>Whoever logs in with it becomes a user, without anybody’s approval. A new password doesn’t change accounts that exist. Empty means that nobody can become a user this way</td></tr>
+          <tr><th scope="row">set guest.password …</th><td>Ask guests for a password. If it’s empty, everybody can log in with any word, but only those you let in can read and write</td></tr>
+          <tr><th scope="row">set welcome …</th><td>What newcomers see first</td></tr>
           <tr><th scope="row">advert</th><td>Announce the board, so new people can find it</td></tr>
           <tr><th scope="row">get save</th><td>How often NanoBBS saves</td></tr>
         </tbody>
       </table>
       <p><b>On a handheld,</b> the page “BBS” in the radio’s menu turns the board on and off, and shows the password.</p>
       <p><b>On a repeater,</b> the board starts switched off and without a password. Send <code>bbs password</code> and a password of your choice on the repeater’s own admin page, or over USB. That turns it on too. Later, <code>bbs on</code> and <code>bbs off</code> do what they say, and it stays that way after a restart.</p>
+      <p><b>If the board ignores somebody</b> because the clock on their phone was ahead when they wrote: put that clock right, check that the repeater’s own clock is right too, and send <code>bbs clock</code> on its admin page.</p>
     </section>
     <section id="saving">
       <h2>When messages are saved</h2>
@@ -161,7 +172,7 @@ sudo -u meshbbs microbbs publish delete</pre>
     <section id="trust">
       <h2>What you can rely on</h2>
       <h3>It leaves the channel to people</h3>
-      <p>The board transmits only to answer someone, and for at most 180 seconds in any hour.</p>
+      <p>The board transmits only to answer someone, or to bring people their messages. On average, NanoBBS and MicroBBS spend at most 1% of the time on messages, and 2% on everything together. MiniBBS stops at 180 seconds in any hour.</p>
       <h3>It works when the internet doesn’t</h3>
       <p>NanoBBS and MicroBBS never connect to it. MiniBBS does only if you join the map or add a command that needs it.</p>
       <h3>Strange messages don’t stop it</h3>
