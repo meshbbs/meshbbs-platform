@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeshBBS on a repeater: a bulletin board for your town</title>
+<meta name="description" content="A MeshCore repeater with a bulletin board inside: rooms and private mail for a town or a club, without another box on the roof, and with half the airtime.">
+<meta name="theme-color" content="#ffd21f">
+<link rel="preload" href="/font/sofia-head.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="mark" href="/">MeshBBS</a>
+    <nav aria-label="Main">
+      <a href="/#try">See it in action</a>
+      <a href="/#versions">Versions</a>
+      <a href="/install">Install</a>
+      <a href="/manual">Manual</a>
+      <a href="/map">Map</a>
+      <a href="https://github.com/meshbbs">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <h1>A board on your repeater.</h1>
+    <div class="lead">
+      <p><b>The repeater is always on, stands in the best spot, and everybody around already reaches it.</b> MicroBBS adds a bulletin board to it. It keeps repeating as before, and there’s no second box on the roof.</p>
+      <p class="go"><a class="button" href="#uses">What it’s good for</a> <a href="#radios">Does it run on mine?</a></p>
+    </div>
+  </div>
+</section>
+<figure class="wide"><img src="/photo/repeater.webp" width="1400" height="1048" alt="A solar repeater on a flat roof high above a town, under a blue sky"><figcaption>A MeshCore repeater at amateur radio station DB0IL. It’s built on a RAK4631, which we don’t support yet.</figcaption></figure>
+
+<section class="uses" id="uses">
+  <div>
+    <h2>What it’s good for</h2>
+    <ul>
+      <li><h3>A town that talks</h3><p>The bridge is closed, who has a ladder, soup on Friday. People read it when they’re back in range, today or next week.</p></li>
+      <li><h3>A radio club</h3><p>Meeting dates, antenna days, who’s on which frequency. Every topic can have a room of its own.</p></li>
+      <li><h3>A day without internet</h3><p>Repeaters run on sun and a battery. The board stays up with them, and so do the messages on it.</p></li>
+      <li><h3>The people behind the repeaters</h3><p>“Mine is off on Saturday, new antenna.” Whoever depends on it can read it there.</p></li>
+    </ul>
+  </div>
+</section>
+
+<svg class="defs" aria-hidden="true"><symbol id="chirp" viewBox="-1 -1 62 32" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 30L6 0M6 30L12 0M12 30L18 0M18 30L24 0M24 30L30 0M30 9.0L31.8 0M31.8 30L36 9.0M36 24.0L40.8 0M40.8 30L42 24.0M42 13.5L44.7 0M44.7 30L48 13.5M48 19.5L51.9 0M51.9 30L54 19.5M54 4.5L54.9 0M54.9 30L60 4.5"/></symbol></svg>
+<section class="airtime" id="airtime">
+  <div>
+    <h2>On the repeater, a message takes half the airtime</h2>
+    <p>On a mesh, airtime is what runs out first. Anna asks the board something and gets an answer. With the receipts, that is four messages.</p>
+    <figure role="img" aria-label="With the board on the repeater, Anna’s question and its answer take 4 transmissions, 2 of them by the repeater. With the board on another radio behind the repeater, they take 8, 4 of them by the repeater.">
+      <div class="hops">
+        <h3>The board is on the repeater</h3>
+        <ol class="four">
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><span>Anna asks</span></li>
+          <li class="mast"><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><span>Got it</span></li>
+          <li class="mast"><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><span>The answer</span></li>
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><span>Got it</span></li>
+        </ol>
+      </div>
+      <div class="hops">
+        <h3>The board is on another radio, behind the repeater</h3>
+        <ol class="eight">
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><span>Anna asks</span></li>
+          <li class="mast"><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><span>Repeated</span></li>
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><span>Got it</span></li>
+          <li class="mast"><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><span>Repeated</span></li>
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><span>The answer</span></li>
+          <li class="mast"><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><span>Repeated</span></li>
+          <li><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><span>Got it</span></li>
+          <li class="mast"><svg class="chirp" aria-hidden="true"><use href="#chirp"/></svg><span>Repeated</span></li>
+        </ol>
+      </div>
+      <figcaption><i></i> sent by the repeater</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th scope="col">Transmissions for</th><th scope="col">On the repeater</th><th scope="col">Behind the repeater</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A question and its answer</th><td>4</td><td>8</td></tr>
+        <tr><th scope="row">The same, only those from the repeater’s battery</th><td>2</td><td>4</td></tr>
+        <tr><th scope="row">A post, passed on to ten people who are logged in</th><td>20</td><td>40</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Behind a repeater, everything goes out twice, in both directions. On the repeater, the message has already arrived, and the answer leaves from the best antenna around. Counted for people who reach the repeater directly, when nothing gets lost.</p>
+  </div>
+</section>
+
+<section class="radios" id="radios">
+  <div>
+    <h2>Radios</h2>
+    <table class="chips-table">
+      <thead><tr><th scope="col">Radio</th><th scope="col">Room for</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">SenseCAP Solar Node P1 Pro</th><td>4,000 messages, 250 members</td><td><b>In testing</b> on a real one since 29 December 2026. No download yet</td></tr>
+        <tr><th scope="row">SenseCAP Solar Node P1<br>XIAO nRF52840 with Wio-SX1262</th><td>4,000 messages, 250 members</td><td>Built, not tried on a real one yet</td></tr>
+        <tr><th scope="row">XIAO ESP32-S3 with Wio-SX1262</th><td>8,000 messages, 250 members</td><td><a href="/install#xiao">Install now</a>: an earlier version, tested in an emulator only</td></tr>
+      </tbody>
+    </table>
+    <p class="note">You run the board from the MeshCore app, with a password of its own. New people can write once you’ve let them in, and the board never sends for more than 3 minutes an hour.</p>
+  </div>
+</section>
+
+<section class="others">
+  <div>
+    <h2>Somewhere else?</h2>
+    <ul>
+      <li><h3><a href="/handheld">In a handheld</a></h3><p>For a trip or an event. You switch it on when you need it.</p></li>
+      <li><h3><a href="/dongle">On a USB dongle</a></h3><p>For a camp, a table at an event, or a street without a repeater.</p></li>
+      <li><h3><a href="/#mini">On a Raspberry Pi</a></h3><p>For search, weather, the map and your own commands.</p></li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div>
+    <p>MeshBBS is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL 3.0</a>, and <a href="https://github.com/meshbbs">all of it is on GitHub</a>. It’s an independent project and not part of MeshCore, whose firmware it builds on (MIT license).</p>
+    <p>Photo, cropped or brightened: <a href="https://commons.wikimedia.org/wiki/File:2025-09-25-RAK4631-MeshCore-Repeater-Solar-at-DB0IL.jpg">repeater</a> by Fabian Horst, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The typeface is Sofia Sans, under the <a href="/font/OFL.txt">Open Font License</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

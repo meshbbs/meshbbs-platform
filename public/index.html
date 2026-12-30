@@ -157,7 +157,7 @@
     <table>
       <thead><tr><th scope="col">Chips</th><th scope="col">For example</th><th scope="col">Today</th></tr></thead>
       <tbody>
-        <tr><th scope="row">nRF52840 <span>with SX1262</span></th><td><b>Handhelds:</b> Seeed Wio Tracker L1 and L1 Pro<br><b>Repeaters:</b> Seeed SenseCAP Solar Node P1 and P1 Pro, XIAO nRF52840 with Wio-SX1262</td><td><b>In testing.</b> It’s built and works in a simulation, but hasn’t run on a real radio yet. <a href="https://github.com/meshbbs/meshbbs-firmware">Follow the tests</a></td></tr>
+        <tr><th scope="row">nRF52840 <span>with SX1262</span></th><td><b>Handhelds:</b> Seeed Wio Tracker L1 and L1 Pro<br><b>Repeaters:</b> Seeed SenseCAP Solar Node P1 and P1 Pro, XIAO nRF52840 with Wio-SX1262</td><td><b>In testing.</b> The first one runs on a SenseCAP P1 Pro. No download yet. <a href="https://github.com/meshbbs/meshbbs-firmware">Follow the tests</a></td></tr>
         <tr><th scope="row">ESP32-S3 <span>with SX1262</span></th><td><b>Repeaters:</b> Seeed XIAO ESP32-S3 with Wio-SX1262</td><td><b>Yes,</b> with an earlier version. <a href="/install#xiao">Install it</a></td></tr>
         <tr><th scope="row">Raspberry Pi <span>BCM2835 to BCM2712, RP3A0</span></th><td>Pi Zero, Zero 2 W, 3, 4 and 5, with any MeshCore radio on USB</td><td><b>Yes.</b> <a href="/install#pi">Install MiniBBS</a></td></tr>
       </tbody>
@@ -171,19 +171,19 @@
     <div class="intro">
       <h2>No extra box on the roof</h2>
       <p>A bulletin board usually means a computer, a second radio and a power supply, somewhere high up. We put ours inside the radio that is already there. It’s MeshCore’s own firmware with a board added, so your repeater still repeats, your handheld still works with the app, and both keep getting MeshCore’s updates.</p>
-      <p class="note">All of this is new. The versions for nRF52840 are built and work in a simulation, but haven’t run on a real radio. The files come out when they have.</p>
+      <p class="note">All of this is new. The version for repeaters started on its first real radio, a SenseCAP P1 Pro, on 29 December 2026. The one for handhelds has only run in a simulation. The files come out when both have proved themselves.</p>
     </div>
 
     <article class="micro" id="micro">
       <figure><img src="/photo/repeater.webp" width="1400" height="1048" alt="A solar repeater on a flat roof high above a town, under a blue sky" loading="lazy"><figcaption>A MeshCore repeater at amateur radio station DB0IL. It’s built on a RAK4631, which we don’t support yet.</figcaption></figure>
       <div>
         <h3>MicroBBS <span>in a repeater</span></h3>
-        <p>For a board that people can count on. A repeater is always on and already reaches everyone around it. You run the board from the MeshCore app, on an admin page with a password.</p>
+        <p>For a board that people can count on. A repeater is always on and already reaches everyone around it. You run the board from the MeshCore app, on an admin page with a password. <a href="/repeater">What it’s good for, and why it saves airtime</a></p>
         <table class="chips-table">
           <thead><tr><th scope="col">Chips</th><th scope="col">Radio</th><th scope="col">Status</th></tr></thead>
           <tbody>
-            <tr><th scope="row">nRF52840<br>SX1262</th><td>Seeed XIAO nRF52840 with Wio-SX1262<br>SenseCAP Solar Node P1 and P1 Pro</td><td>Simulation only, no download yet</td></tr>
-            <tr><th scope="row">ESP32-S3<br>SX1262</th><td>Seeed XIAO ESP32-S3 with Wio-SX1262</td><td><a href="/install#xiao">Install now</a>: an earlier version, which needs the radio to itself</td></tr>
+            <tr><th scope="row">nRF52840<br>SX1262</th><td>SenseCAP Solar Node P1 and P1 Pro<br>Seeed XIAO nRF52840 with Wio-SX1262</td><td>In testing on a P1 Pro, no download yet</td></tr>
+            <tr><th scope="row">ESP32-S3<br>SX1262</th><td>Seeed XIAO ESP32-S3 with Wio-SX1262<br><a href="/dongle">Also as a board on a USB dongle</a></td><td><a href="/install#xiao">Install now</a>: an earlier version, which needs the radio to itself</td></tr>
           </tbody>
         </table>
       </div>
@@ -193,7 +193,7 @@
       <figure><img src="/photo/handheld.webp" width="1400" height="1050" alt="A white handheld radio with an antenna and a small screen, standing on a roof" loading="lazy"><figcaption>The Wio Tracker L1 Pro, on the same roof.</figcaption></figure>
       <div>
         <h3>NanoBBS <span>in a handheld</span></h3>
-        <p>For a trip, an event, or the day everything else is down. You turn the board on and off in the radio’s own menu. People nearby can leave messages for each other, with nothing but the radios in their pockets.</p>
+        <p>For a trip, an event, or the day everything else is down. You turn the board on and off in the radio’s own menu. People nearby can leave messages for each other, with nothing but the radios in their pockets. <a href="/handheld">What it’s good for</a></p>
         <table class="chips-table">
           <thead><tr><th scope="col">Chips</th><th scope="col">Radio</th><th scope="col">Status</th></tr></thead>
           <tbody>
@@ -208,7 +208,7 @@
       <div>
         <h3>What it takes from the radio</h3>
         <p>Only what MeshCore leaves free. While nobody writes to the board, it does next to nothing.</p>
-        <p class="note">Memory and program size come from the finished firmware, compared with MeshCore’s own. We’ll measure the battery once it runs on a real radio.</p>
+        <p class="note">Memory and program size come from the finished firmware, compared with MeshCore’s own. We haven’t measured the battery yet.</p>
       </div>
       <table>
         <thead><tr><td></td><th scope="col">In a repeater</th><th scope="col">In a handheld</th></tr></thead>
@@ -309,7 +309,7 @@
         <a class="button" href="https://github.com/meshbbs">See the code</a>
       </li>
       <li>
-        <div><h3>Tell us when your board is up</h3><p>So far MeshBBS has only met simulated radios. If yours runs on a real one, that’s news: which radio, where, and what went wrong on the way.</p></div>
+        <div><h3>Tell us when your board is up</h3><p>So far we know of one board on a real radio, our own. If yours runs too, that’s news: which radio, where, and what went wrong on the way.</p></div>
         <a class="button" href="https://github.com/meshbbs/meshbbs-nano/issues/new?title=It%20works%20on%20...&amp;body=Radio%20or%20Raspberry%20Pi%3A%20%0AWhich%20MeshBBS%20and%20version%3A%20%0AWhere%20(country%20or%20area)%3A%20%0AWhat%20works%3A%20%0AWhat%20went%20wrong%20on%20the%20way%3A%20%0A">Report a working board</a>
       </li>
     </ul>

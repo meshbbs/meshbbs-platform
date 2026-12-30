@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeshBBS in a handheld: a bulletin board in your pocket</title>
+<meta name="description" content="A MeshCore handheld with a bulletin board inside, for trips, events and exercises. Switch it on in the menu, and everybody in range can leave messages.">
+<meta name="theme-color" content="#ffd21f">
+<link rel="preload" href="/font/sofia-head.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="mark" href="/">MeshBBS</a>
+    <nav aria-label="Main">
+      <a href="/#try">See it in action</a>
+      <a href="/#versions">Versions</a>
+      <a href="/install">Install</a>
+      <a href="/manual">Manual</a>
+      <a href="/map">Map</a>
+      <a href="https://github.com/meshbbs">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <h1>A board in your pocket.</h1>
+    <div class="lead">
+      <p><b>Switch it on in your radio’s menu, and everybody in range can leave messages for each other.</b> NanoBBS runs inside your handheld, and your phone keeps using the radio as before.</p>
+      <p class="go"><a class="button" href="#uses">What it’s good for</a> <a href="#radios">Does it run on mine?</a></p>
+    </div>
+  </div>
+</section>
+<figure class="wide"><img src="/photo/handheld.webp" width="1400" height="1050" alt="A white handheld radio with an antenna and a small screen, standing on a roof"><figcaption>The Wio Tracker L1 Pro.</figcaption></figure>
+
+<section class="uses" id="uses">
+  <div>
+    <h2>What it’s good for</h2>
+    <ul>
+      <li><h3>A hike in two groups</h3><p>“We took the lower path, wait at the hut.” The others get it as soon as the mountain is out of the way.</p></li>
+      <li><h3>A festival</h3><p>One radio at the tent is the meeting point. Nobody has to be there when a message arrives.</p></li>
+      <li><h3>An exercise</h3><p>Reports from everybody end up in one place, with a name and a time, and can be read again afterwards.</p></li>
+      <li><h3>The day everything is down</h3><p>No repeater, no internet. Switch the board on, and your street has a place to write to.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="own" id="own">
+  <div>
+    <h2>Your own posts don’t need the air</h2>
+    <div>
+      <p>The board and your phone share one radio. What you write to the board, and what it answers you, never leaves the radio. Only what’s for others is sent.</p>
+      <p>When you don’t need it, switch it off. Your handheld is then a normal MeshCore radio, and the messages wait until the next time.</p>
+    </div>
+    <div>
+      <h3>Good to know</h3>
+      <p>Where you go, the board goes. If people should find it at any time, <a href="/repeater">put it on a repeater</a>.</p>
+      <p>It saves once an hour, or every 10 minutes on a low battery, to spare the radio’s storage. <a href="/manual#saving">How saving works</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="radios" id="radios">
+  <div>
+    <h2>Radios</h2>
+    <table class="chips-table">
+      <thead><tr><th scope="col">Radio</th><th scope="col">Room for</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Seeed Wio Tracker L1 and L1 Pro</th><td>800 messages, 128 members</td><td>Built, not tried on a real one yet</td></tr>
+        <tr><th scope="row">RAK WisMesh Pocket V3</th><td></td><td>Planned</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Your contacts, channels and everything else MeshCore does stay as they are.</p>
+  </div>
+</section>
+
+<section class="others">
+  <div>
+    <h2>Somewhere else?</h2>
+    <ul>
+      <li><h3><a href="/repeater">On a repeater</a></h3><p>For a town or a club. Always on, and everybody already reaches it.</p></li>
+      <li><h3><a href="/dongle">On a USB dongle</a></h3><p>For a camp, a table at an event, or a street without a repeater.</p></li>
+      <li><h3><a href="/#mini">On a Raspberry Pi</a></h3><p>For search, weather, the map and your own commands.</p></li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div>
+    <p>MeshBBS is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL 3.0</a>, and <a href="https://github.com/meshbbs">all of it is on GitHub</a>. It’s an independent project and not part of MeshCore, whose firmware it builds on (MIT license).</p>
+    <p>Photo, cropped or brightened: <a href="https://commons.wikimedia.org/wiki/File:2026-03-15-Wio-Tracker-L1-Pro-MeshCore-at-DB0IL-2.jpg">handheld</a> by Fabian Horst, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The typeface is Sofia Sans, under the <a href="/font/OFL.txt">Open Font License</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

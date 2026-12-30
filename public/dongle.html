@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeshBBS on a USB dongle: a bulletin board to take along</title>
+<meta name="description" content="A bulletin board on a XIAO ESP32-S3, a MeshCore radio the size of a thumb. Give it a power bank or a phone charger, and a camp or an event has its board.">
+<meta name="theme-color" content="#ffd21f">
+<link rel="preload" href="/font/sofia-head.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="mark" href="/">MeshBBS</a>
+    <nav aria-label="Main">
+      <a href="/#try">See it in action</a>
+      <a href="/#versions">Versions</a>
+      <a href="/install">Install</a>
+      <a href="/manual">Manual</a>
+      <a href="/map">Map</a>
+      <a href="https://github.com/meshbbs">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <h1>A board on a USB dongle.</h1>
+    <div class="lead">
+      <p><b>A radio the size of a thumb, and all it needs is a power bank or a phone charger.</b> Take it to a camp, put it on a table, or leave it at a window.</p>
+      <p class="go"><a class="button" href="/install#xiao">Install it</a> <a href="#uses">What it’s good for</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="uses" id="uses">
+  <div>
+    <h2>What it’s good for</h2>
+    <ul>
+      <li><h3>A camp</h3><p>Dongle, antenna and power bank in a backpack, and the backpack up in a tree. Far from any network, everybody has a place to write to.</p></li>
+      <li><h3>A day at an event</h3><p>It lies on the table, on the charger of your phone. Who’s where, what’s next, who has lost a key.</p></li>
+      <li><h3>A street without a repeater</h3><p>At a window, on a phone charger. It can also pass on other people’s messages.</p></li>
+      <li><h3>Trying it out</h3><p>See how a board feels before you put one on the repeater up on the roof.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="own" id="own">
+  <div>
+    <h2>Best where people hear it directly</h2>
+    <div>
+      <p>If the dongle can only be reached through a repeater, every message goes out twice. High up helps: a branch beats a tent, and a window beats a drawer.</p>
+      <p>Do you have a repeater of your own there? <a href="/repeater#airtime">Then the board belongs on it.</a></p>
+    </div>
+    <div>
+      <h3>Good to know</h3>
+      <p>Today the board needs the dongle to itself. You write to it from your own radio, like everybody else.</p>
+      <p>Boards don’t share messages. What’s written at the camp stays on the camp’s board.</p>
+    </div>
+  </div>
+</section>
+
+<section class="radios" id="radios">
+  <div>
+    <h2>Radios</h2>
+    <table class="chips-table">
+      <thead><tr><th scope="col">Radio</th><th scope="col">Room for</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Seeed XIAO ESP32-S3 with Wio-SX1262</th><td>8,000 messages, 250 members</td><td><a href="/install#xiao">Install now</a>: tested in an emulator only</td></tr>
+        <tr><th scope="row">The same dongle, as your phone’s radio and a board at once</th><td></td><td>Not yet</td></tr>
+      </tbody>
+    </table>
+    <p class="note">It updates over a Wi-Fi network of its own, and goes back by itself if a new version doesn’t run. Some power banks switch off when a device takes as little as this one, so try yours first.</p>
+  </div>
+</section>
+
+<section class="others">
+  <div>
+    <h2>Somewhere else?</h2>
+    <ul>
+      <li><h3><a href="/repeater">On a repeater</a></h3><p>For a town or a club. Always on, and everybody already reaches it.</p></li>
+      <li><h3><a href="/handheld">In a handheld</a></h3><p>For a trip or an event. You switch it on when you need it.</p></li>
+      <li><h3><a href="/#mini">On a Raspberry Pi</a></h3><p>For search, weather, the map and your own commands.</p></li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div>
+    <p>MeshBBS is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL 3.0</a>, and <a href="https://github.com/meshbbs">all of it is on GitHub</a>. It’s an independent project and not part of MeshCore, whose firmware it builds on (MIT license).</p>
+    <p>The typeface is Sofia Sans, under the <a href="/font/OFL.txt">Open Font License</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
