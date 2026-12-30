@@ -252,7 +252,8 @@ main > .help { background: var(--yellow); }
 main > .promise { background: #000; color: #fff; }
 .promise a:hover { color: #000; background: var(--yellow); }
 .promise .big { max-width: 24ch; font-family: Head, sans-serif; font-weight: 900; font-size: clamp(1.75rem, 4vw, 3.25rem); line-height: 1.05; color: var(--yellow); text-wrap: balance; margin: 0; }
-.terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 2rem var(--gap); margin-top: clamp(2rem, 4vw, 3.5rem); }
+.terms { display: grid; gap: 2rem var(--gap); margin-top: clamp(2rem, 4vw, 3.5rem); }
+@media (min-width: 45rem) { .terms { grid-template-columns: 1fr 1fr; } }
 .terms > div { border-top: 2px solid #fff; padding-top: 1rem; }
 .terms p { margin: 0; }
 .get tbody th { width: 21%; font-size: 1.375rem; line-height: 1.2; }
