@@ -139,8 +139,8 @@ test("30 days at once, and only as many as somebody wants to see", async () => {
   const { page, token } = await joined(s);
   const all = Array.from({ length: 720 }, (_, i) => record(HOUR - 720 + i));
   assert.equal((await send(s, token, all)).hours, 720);
-  assert.equal((await s.call(page)).hours.length, 719);
-  assert.equal((await s.call(page + "?days=2")).hours.length, 47);
+  assert.equal((await s.call(page)).hours.length, 720);
+  assert.equal((await s.call(page + "?days=2")).hours.length, 48);
 });
 
 test("after two years nothing is left, also if nobody sends any more", async () => {
@@ -162,6 +162,14 @@ test("a page's address isn't in the log", async (t) => {
   s.env.DB.batch = async () => { throw new Error("no database"); };
   assert.equal((await s.call(page)).status, 503);
   assert.ok(!JSON.stringify(log.mock.calls.map((c) => c.arguments)).includes(page));
+});
+
+test("a month of the largest records", async () => {
+  const s = site();
+  const { token } = await joined(s);
+  const all = Array.from({ length: 800 }, (_, i) => record(HOUR - 800 + i, { size: 96 }));
+  assert.equal((await send(s, token, all, 96)).records, 800);
+  assert.equal((await send(s, token, [...all, all[0]], 96)).status, 400);
 });
 
 test("a name without tricks", async () => {

@@ -1,7 +1,7 @@
 // What the page draws from the hours.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CHARTS, digits, end, parts, points as grouped, step, ticks, written } from "../public/hours.js";
+import { CHARTS, digits, end, parts, points as grouped, step, ticks, twice, written } from "../public/hours.js";
 
 const hour = (n, more = {}) => ({ hour: n * 3600, minutes: 60, restarts: 0, battery: [4000, 4100], chip: [-3, 12], noise: -105, air: [36, 720], received: [300, 7], sent: [200, 10], errors: 0, duplicates: 0, neighbours: 4, repeaters: 11, clients: 23, adverts: 5, channel: 6, private: 2, posts: 0, ...more });
 const points = (hours, chart, width, zone = () => 0) => grouped(hours, chart, width, zone);
@@ -83,4 +83,7 @@ test("a part of a day ends when the next one begins", { skip: process.env.TZ !==
     const at = Date.parse(day) / 1000;
     assert.equal((end(at, 6) / 1000 - at) / 3600, hours);
   }
+  // 02:00 comes twice in October
+  const night = Date.parse("2026-10-25T00:00:00+02:00") / 1000;
+  assert.deepEqual([0, 1, 2, 3, 4].map((h) => twice(night + h * 3600)), [false, false, true, true, false]);
 });

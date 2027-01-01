@@ -10,10 +10,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { hash } from "./report.js";
 
-/// 30 days in base64, and some to spare.
-export const LARGEST = 80 * 1024;
 const MINUTES = 10 * 60;
+/// Of a record, and how large later versions may make it. 30 days at once, and some to spare.
 const SIZE = 38;
+const LARGEST_SIZE = 96;
+const MOST = 800;
+/// That in base64, with what JSON puts around it.
+export const LARGEST = Math.ceil((MOST * LARGEST_SIZE) / 3) * 4 + 1024;
 /// Whole hours are counted from here, as on the repeater.
 export const EPOCH = Date.UTC(2026, 0, 1) / 3600_000;
 const KEEP_HOURS = 2 * 366 * 24;
@@ -74,14 +77,14 @@ export async function add(db, token, body, now) {
   const id = await station(db, token);
   if (!id) return undefined;
   const { size, records } = body;
-  if (!Number.isInteger(size) || size < SIZE || size > 96 || typeof records !== "string") return null;
+  if (!Number.isInteger(size) || size < SIZE || size > LARGEST_SIZE || typeof records !== "string") return null;
   let all;
   try {
     all = Uint8Array.from(atob(records), (c) => c.charCodeAt(0));
   } catch {
     return null;
   }
-  if (all.length === 0 || all.length % size !== 0 || all.length / size > 800) return null;
+  if (all.length === 0 || all.length % size !== 0 || all.length / size > MOST) return null;
   const last = Math.floor(now / 3600) - EPOCH;
   const todo = [];
   for (let at = 0; at < all.length; at += size) {
@@ -164,7 +167,7 @@ export async function show(db, page, days, now) {
   const from = Math.floor(now / 3600) - EPOCH - Math.min(Math.max(Number(days) || 30, 1), 366) * 24;
   const [{ results: known }, { results: hours }] = await db.batch([
     db.prepare("SELECT name FROM stations WHERE id = ?1").bind(page),
-    db.prepare("SELECT record FROM station_hours WHERE station = ?1 AND hour > ?2 ORDER BY hour").bind(page, from),
+    db.prepare("SELECT record FROM station_hours WHERE station = ?1 AND hour >= ?2 ORDER BY hour").bind(page, from),
   ]);
   return known.length ? { name: known[0].name, hours: hours.map((h) => read(h.record)) } : null;
 }
