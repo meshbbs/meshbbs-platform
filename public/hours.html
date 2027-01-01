@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>A repeater, hour by hour: MeshBBS</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/platform.css">
+<link rel="stylesheet" href="/hours.css">
+<script type="module" src="/hours.js"></script>
+</head>
+<body class="station">
+<main>
+  <nav aria-label="Main"><a class="mark" href="/">MeshBBS</a> <a href="/map">Map</a></nav>
+  <h1 id="name">A repeater, hour by hour</h1>
+  <p id="said" role="status">Loading.</p>
+  <ul id="now" hidden></ul>
+  <p id="spans" hidden><button data-days="2">2 days</button> <button data-days="7">7 days</button> <button data-days="30" aria-pressed="true">30 days</button> <button data-days="366">1 year</button></p>
+  <div id="charts"></div>
+  <details id="table" hidden><summary>The same as a table</summary><div><table></table></div></details>
+  <footer><p>The repeater writes these numbers down itself. An admin’s app fetched them over the radio. They say nothing about anybody’s messages or names. Gaps are hours in which it was off, or that nobody fetched. Battery and temperature show the lowest to the highest value.</p></footer>
+</main>
+</body>
+</html>

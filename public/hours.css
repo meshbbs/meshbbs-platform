@@ -1,0 +1,29 @@
+/* A repeater, hour by hour. */
+.station main { width: min(68rem, 100% - 2.5rem); margin: 1.5rem auto 4rem; }
+.station nav { display: flex; align-items: baseline; gap: 1.25rem; margin-bottom: 2.5rem; }
+.station h1 { overflow-wrap: anywhere; }
+#now { list-style: none; margin: 1.5rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; }
+#now b { display: block; font-size: 1.75rem; line-height: 1.1; font-weight: 800; }
+#now span { font-size: 0.9375rem; }
+#spans { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0; }
+#spans button[aria-pressed="false"] { background: transparent; color: var(--ink); }
+#charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.25rem 2.5rem; }
+figure { margin: 0; position: relative; min-width: 0; }
+figcaption { font-weight: 700; margin-bottom: 0.4rem; }
+figcaption small { font-weight: 400; font-size: 0.875rem; margin-left: 0.4rem; }
+figure svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+figure .grid { stroke: var(--half); stroke-width: 1; opacity: 0.6; }
+figure .band { fill: var(--half); opacity: 0.75; }
+figure .curve { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+figure .alone { fill: var(--ink); }
+figure .cross { stroke: var(--ink); stroke-width: 1; }
+figure .here { fill: var(--spot); stroke: var(--ink); stroke-width: 2; }
+figure text { font-size: 12px; fill: var(--ink); font-feature-settings: "tnum"; }
+.tip { position: absolute; top: 1.6rem; padding: 0.25rem 0.6rem; background: var(--card); border: 2px solid var(--ink); border-radius: 0.3rem; font-size: 0.875rem; line-height: 1.35; pointer-events: none; white-space: nowrap; z-index: 2; }
+.tip b { display: block; }
+#table { margin-top: 2.5rem; }
+#table div { overflow-x: auto; }
+#table table { border-collapse: collapse; font-size: 0.875rem; font-feature-settings: "tnum"; white-space: nowrap; }
+#table th, #table td { text-align: right; padding: 0.25rem 0.7rem; border-bottom: 1px solid var(--half); }
+#table th:first-child { text-align: left; }
+.station footer { margin-top: 2.5rem; font-size: 0.9375rem; max-width: 40rem; }
