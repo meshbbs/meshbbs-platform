@@ -2,10 +2,11 @@
 // The format is in variants/meshbbs/HOURS.md of meshbbs-firmware: numbers only, nothing about people.
 //
 //   POST /api/hours/code   {key}                          -> {code}         to be signed by the repeater
-//   POST /api/hours/join   {key, name, code, signature}   -> {page, token}
+//   POST /api/hours/join   {key, name, code, signature}   -> {page, token, listed}
 //   POST /api/hours/add    {page, size, records}, with the token -> {hours, records}  the app deletes only after this
+//   POST /api/hours/listing {page, listed, lat, lon}, with the token -> {listed}  on the map, or only for who has the address
 //   POST /api/hours/leave  {all}, with the token          -> {}
-//   GET  /api/hours/<page>?days=30                        -> {name, until, hours}
+//   GET  /api/hours/<page>?days=30                        -> {name, listed, until, hours}
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { hash } from "./report.js";
@@ -58,13 +59,13 @@ export async function join(db, body, now) {
   const name = plain(body.name) || body.key.slice(0, 8);
   const [{ results }] = await db.batch([
     db
-      .prepare("INSERT INTO stations (id, key, name, created) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (key) DO UPDATE SET name = ?3 RETURNING id")
+      .prepare("INSERT INTO stations (id, key, name, created) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (key) DO UPDATE SET name = ?3 RETURNING id, listed")
       .bind(random(10), body.key, name, now),
     db.prepare("INSERT INTO keepers (token, station, created) SELECT ?1, id, ?3 FROM stations WHERE key = ?2").bind(await hash(token), body.key, now),
     // An app that was deleted never says so. The newest 20 are enough for all admins
     db.prepare("DELETE FROM keepers WHERE station = (SELECT id FROM stations WHERE key = ?1) AND token NOT IN (SELECT token FROM keepers WHERE station = (SELECT id FROM stations WHERE key = ?1) ORDER BY token = ?2 DESC, created DESC LIMIT 20)").bind(body.key, await hash(token)),
   ]);
-  return { page: results[0].id, token };
+  return { page: results[0].id, token, listed: results[0].listed === 1 };
 }
 
 async function station(db, token) {
@@ -72,11 +73,13 @@ async function station(db, token) {
   return (await one(db, db.prepare("SELECT station FROM keepers WHERE token = ?1").bind(await hash(token))))?.station ?? null;
 }
 
-/// Undefined without the right token, false if the page is gone, and null for anything that isn't what a
-/// repeater writes.
+/// Undefined without the right token, and false if the page is gone.
+const stranger = async (db, body) => (isHex(body.page, 10) && !(await one(db, db.prepare("SELECT id FROM stations WHERE id = ?1").bind(body.page))) ? false : undefined);
+
+/// Null for anything that isn't what a repeater writes.
 export async function add(db, token, body, now) {
   const id = await station(db, token);
-  if (!id) return isHex(body.page, 10) && !(await one(db, db.prepare("SELECT id FROM stations WHERE id = ?1").bind(body.page))) ? false : undefined;
+  if (!id) return await stranger(db, body);
   // An app that mixes up two repeaters must not delete anything from one of them
   if (body.page !== undefined && body.page !== id) return null;
   const { size, records } = body;
@@ -111,6 +114,27 @@ export async function add(db, token, body, now) {
   // The app compares this with what it has sent, before the repeater may delete anything
   return { hours: todo.length, records: all.length / size };
 }
+
+/// On the map, or only for who has the address. What one admin chooses is so for all of them.
+export async function listing(db, token, body) {
+  const id = await station(db, token);
+  if (!id) return await stranger(db, body);
+  if (body.page !== undefined && body.page !== id) return null;
+  const { listed, lat = null, lon = null } = body;
+  const within = (n, most) => typeof n === "number" && Math.abs(n) <= most;
+  if (typeof listed !== "boolean" || (lat === null) !== (lon === null) || (lat !== null && !(within(lat, 90) && within(lon, 180)))) return null;
+  // A repeater without a place says 0, 0. Off the map, its place is nobody's business
+  const placed = listed && lat !== null && (lat !== 0 || lon !== 0);
+  const short = (n) => (placed ? Math.round(n * 1e5) / 1e5 : null);
+  const done = await one(db, db.prepare("UPDATE stations SET listed = ?2, lat = ?3, lon = ?4 WHERE id = ?1 RETURNING listed").bind(id, listed ? 1 : 0, short(lat), short(lon)));
+  return done ? { listed: done.listed === 1 } : false;
+}
+
+/// For the map: those that are listed and sent something in the last month.
+export const LISTED = `SELECT * FROM
+  (SELECT s.id AS page, substr(s.key, 1, 16) AS id, s.name, s.lat, s.lon, ${EPOCH} + (SELECT MAX(h.hour) FROM station_hours h WHERE h.station = s.id) AS hour
+   FROM stations s WHERE s.listed = 1 AND s.hidden = 0)
+  WHERE hour >= ?1 - 31 * 24 ORDER BY name, page LIMIT 2000`;
 
 /// Every hour, also for repeaters that nobody collects from any more.
 export async function forget(db, now) {
@@ -171,8 +195,8 @@ export async function show(db, page, days, now) {
   const until = Math.floor(now / 3600) - EPOCH;
   const from = until - Math.min(Math.max(Number(days) || 30, 1), 366) * 24;
   const [{ results: known }, { results: hours }] = await db.batch([
-    db.prepare("SELECT name FROM stations WHERE id = ?1").bind(page),
+    db.prepare("SELECT name, listed FROM stations WHERE id = ?1").bind(page),
     db.prepare("SELECT record FROM station_hours WHERE station = ?1 AND hour >= ?2 AND hour < ?3 ORDER BY hour").bind(page, from, until),
   ]);
-  return known.length ? { name: known[0].name, until: (until + EPOCH) * 3600, hours: hours.map((h) => read(h.record)) } : null;
+  return known.length ? { name: known[0].name, listed: known[0].listed === 1, until: (until + EPOCH) * 3600, hours: hours.map((h) => read(h.record)) } : null;
 }

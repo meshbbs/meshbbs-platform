@@ -1,5 +1,6 @@
 // Everything the map shows, put together from what the boards heard.
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { LISTED } from "./hours.js";
 import { LIMIT } from "./report.js";
 
 /// A new board counts from its third report on, so that inventing boards is
@@ -16,11 +17,12 @@ const count = (map, key, n = 1) => map.set(key, (map.get(key) ?? 0) + n);
 export async function view(db, now, window = 24) {
   const hour = Math.floor(now / 3600);
   const from = hour - window;
-  const [boards, hours, claims, silent] = await db.batch([
+  const [boards, hours, claims, silent, stations] = await db.batch([
     db.prepare(`SELECT id, name, area, hour FROM boards b WHERE ${SHOWN} AND b.hour >= ?1`).bind(from),
     db.prepare(`SELECT h.* FROM hours h JOIN boards b ON b.id = h.board WHERE ${SHOWN} AND h.hour >= ?1`).bind(from),
     db.prepare(`SELECT r.id, r.name, r.lat, r.lon, r.hour, r.board FROM repeaters r JOIN boards b ON b.id = r.board WHERE ${SHOWN} AND r.hour >= ?1`).bind(hour - 14 * 24),
     db.prepare(SILENT).bind(hour),
+    db.prepare(LISTED).bind(hour),
   ]);
 
   // Boards hear the same packets, so within an hour the best one counts
@@ -71,6 +73,8 @@ export async function view(db, now, window = 24) {
     window,
     repeaters: repeaters.sort((a, b) => b.packets - a.packets || (a.name < b.name ? -1 : 1)),
     links: [...totals.links].map(([key, n]) => [...key.split(" "), n]).filter(([a, b]) => said.has(a) && said.has(b)).sort((a, b) => b[2] - a[2]).slice(0, 5000),
+    // Repeaters with a page of their own, whose admins chose to show it here
+    stations: stations.results,
     areas: [...areas.values()].map((a) => ({ ...a, noise: mean(a.noise), air: mean(a.air) })).sort((a, b) => (a.name < b.name ? -1 : 1)),
   };
 }

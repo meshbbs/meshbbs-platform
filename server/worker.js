@@ -72,6 +72,7 @@ async function collect(request, env, what, now) {
     code: () => hours.code(env.DB, body, now),
     join: () => hours.join(env.DB, body, now),
     add: () => hours.add(env.DB, token, body, now),
+    listing: () => hours.listing(env.DB, token, body),
     leave: () => hours.leave(env.DB, token, body),
   }[what];
   const result = await act();
@@ -100,7 +101,7 @@ export default {
       if (pathname === "/api/map" && !post) return await show(env, now);
       if (pathname === "/api/report" && post) return await report(request, env, now);
       if (pathname === "/api/chat" && post) return await chat(request, env, now);
-      const [, what] = pathname.match(/^\/api\/hours\/(code|join|add|leave)$/) ?? [];
+      const [, what] = pathname.match(/^\/api\/hours\/(code|join|add|listing|leave)$/) ?? [];
       if (what && post) return await collect(request, env, what, now);
       const [, page] = pathname.match(/^\/api\/hours\/([0-9a-f]{20})$/) ?? [];
       if (page && !post) {

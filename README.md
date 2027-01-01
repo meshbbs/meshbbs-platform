@@ -42,7 +42,12 @@ gets a page whose address nobody can guess.
 - [server/hours.js](server/hours.js) is for the app. To join, the repeater has to
   sign a code, which it only does for its admins.
 - The app tells the repeater to delete hours only after they arrived here.
-- Numbers only: no names of people, no texts and no places.
+- Numbers only: no names of people and no texts.
+- **Unlisted or public.** A new page is unlisted: only whoever has its address
+  can see it. Its admin can make it public, and then the repeater is on the map
+  with its name, its page and the place that it announces. Switching back deletes
+  the place here, and the address stays the same. To hide one, set `hidden` to 1
+  in the `stations` table.
 - An admin can take a page away at any time, with everything on it. Hours are
   deleted after two years.
 
@@ -66,8 +71,7 @@ that is what fits in one radio message.
 
 ## How it's built
 
-`public/nanobbs.wasm` and `public/get/` are built by meshbbs-nano, whose README
-says how.
+`public/nanobbs.wasm` is built by meshbbs-nano, whose README says how.
 
 It is a Cloudflare Worker with a D1 database. `server/` is the Worker and
 `public/` the page, with no build step.

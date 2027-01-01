@@ -4,6 +4,7 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { test } from "node:test";
 import worker from "../server/worker.js";
 import * as hours from "../server/hours.js";
+import { view } from "../server/map.js";
 const { EPOCH, read } = hours;
 import { database } from "./database.mjs";
 
@@ -208,4 +209,83 @@ test("a name without tricks", async () => {
   const r = repeater();
   assert.equal((await s.call((await joined(s, r, 5)).page)).name, r.key.slice(0, 8));
   assert.equal(read(record(5).toString("base64")).hour, (EPOCH + 5) * 3600);
+});
+
+test("unlisted until an admin makes it public, and then it's on the map", async () => {
+  const s = site();
+  const a = await joined(s);
+  const { token } = a;
+  const shown = async () => (await view(s.env.DB, NOW)).stations;
+  const set = (body, t = token) => s.call("listing", body, t);
+  const here = { listed: true, lat: 50.0614312, lon: 19.937 };
+  await send(s, token, [record(HOUR - 3), record(HOUR - 2)]);
+  assert.equal((await s.call(a.page)).listed, false);
+  assert.deepEqual(await shown(), []);
+  assert.deepEqual(await set({ page: a.page, ...here }), { status: 200, listed: true });
+  assert.deepEqual(await shown(), [{ page: a.page, id: a.r.key.slice(0, 16), name: "Mill Hill", lat: 50.06143, lon: 19.937, hour: HOUR - 2 + EPOCH }].map((x) => ({ __proto__: null, ...x })));
+  assert.equal((await s.call(a.page)).listed, true);
+  // Another admin sees what is set, and joining doesn't change it
+  const { code } = await s.call("code", { key: a.r.key });
+  const b = await s.call("join", { key: a.r.key, name: "Mill Hill 2", code, signature: a.r.sign(code) });
+  assert.deepEqual([b.page, b.listed, (await shown())[0].name], [a.page, true, "Mill Hill 2"]);
+  // Without a place it's only in the list
+  for (const nowhere of [{}, { lat: 0, lon: 0 }, { lat: null, lon: null }]) {
+    await set({ listed: true, ...nowhere });
+    assert.deepEqual((await shown()).map((x) => [x.lat, x.lon]), [[null, null]]);
+  }
+  // Off the map, its place is gone, and the page stays
+  await set(here);
+  assert.deepEqual(await set({ ...here, listed: false }, b.token), { status: 200, listed: false });
+  assert.deepEqual(await shown(), []);
+  assert.deepEqual({ ...s.env.DB.raw.prepare("SELECT listed, lat, lon FROM stations").get() }, { listed: 0, lat: null, lon: null });
+  assert.equal((await s.call(a.page)).hours.length, 2);
+  // What the site's owner hides stays hidden, whatever its admin does
+  s.env.DB.raw.exec("UPDATE stations SET hidden = 1");
+  assert.equal((await set(here)).listed, true);
+  assert.deepEqual(await shown(), []);
+  s.env.DB.raw.exec("UPDATE stations SET hidden = 0");
+  assert.equal((await shown()).length, 1);
+  await s.call("leave", { all: true }, token);
+  assert.deepEqual(await shown(), []);
+  assert.equal((await set({ page: a.page, ...here })).status, 410);
+});
+
+test("only its admins put a repeater on the map, and only where there are places", async () => {
+  const s = site();
+  const [a, b] = [await joined(s), await joined(s)];
+  await send(s, a.token, [record(HOUR - 1)]);
+  const set = (body, t = a.token) => s.call("listing", body, t);
+  for (const t of ["", "ab".repeat(32), "x"]) assert.equal((await set({ page: a.page, listed: true }, t)).status, 401);
+  for (const body of [
+    {}, { listed: 1 }, { listed: "true" }, { listed: true, lat: 50 }, { listed: true, lon: 19 }, { listed: true, lat: 91, lon: 0 }, { listed: true, lat: 0, lon: -181 },
+    { listed: true, lat: "50", lon: "19" }, { listed: true, lat: [50], lon: [19] }, { page: b.page, listed: true }, { page: "x", listed: true },
+  ]) {
+    assert.equal((await set(body)).status, 400, JSON.stringify(body));
+  }
+  assert.deepEqual((await view(s.env.DB, NOW)).stations, []);
+});
+
+test("on the map as long as something comes", async () => {
+  const s = site();
+  const { token } = await joined(s);
+  await s.call("listing", { listed: true }, token);
+  const shown = async (later) => (await view(s.env.DB, NOW + later * 86400)).stations.length;
+  assert.equal(await shown(0), 0);
+  await send(s, token, [record(HOUR - 1)]);
+  assert.deepEqual([await shown(0), await shown(30), await shown(32)], [1, 1, 0]);
+});
+
+test("as many as the map can take, and the front door knows the way", async () => {
+  const s = site();
+  const add = s.env.DB.raw.prepare("INSERT INTO stations (id, key, name, created, listed) VALUES (?, ?, 'x', 0, 1)");
+  const one = s.env.DB.raw.prepare("INSERT INTO station_hours (station, hour, minutes, record) VALUES (?, ?, 60, '')");
+  for (let i = 0; i < 2001; i++) {
+    const id = i.toString(16).padStart(20, "0");
+    add.run(id, id.padStart(64, "0"));
+    one.run(id, HOUR - 1);
+  }
+  assert.equal((await view(s.env.DB, NOW)).stations.length, 2000);
+  const r = await worker.fetch(new Request("https://meshbbs.org/api/map"), { ...s.env, ALERTS_FROM: "" });
+  assert.equal((await r.json()).stations.length, 2000);
+  assert.equal((await worker.fetch(new Request("https://meshbbs.org/api/hours/listing"), s.env)).status, 404);
 });

@@ -1,4 +1,5 @@
 // An invented repeater with a month of hours, to try the page: node tools/demo-hours.mjs http://127.0.0.1:8787
+// With 30 public after it, it's on the map too.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { generateKeyPairSync, sign } from "node:crypto";
 import { EPOCH } from "../server/hours.js";
@@ -46,4 +47,5 @@ for (let hour = Math.max(0, now - days * 24); hour < now; hour++) {
   records.push(b);
 }
 for (let at = 0; at < records.length; at += 700) await post("add", { size: 38, records: Buffer.concat(records.slice(at, at + 700)).toString("base64") }, token);
+if (process.argv[4] === "public") await post("listing", { page, listed: true, lat: 50.0266, lon: 19.9838 }, token);
 console.log(`${records.length} hours: ${site}/hours?r=${page}`);

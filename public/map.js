@@ -7,6 +7,7 @@ const make = (tag, props = {}, ...children) => {
   return e;
 };
 const plain = (n) => Math.round(n).toLocaleString("en-US");
+const some = (n, one, more) => `${plain(n)} ${n === 1 ? one : more}`;
 const ago = (hours) => (hours <= 1 ? "in the last hour" : hours < 48 ? `${hours} hours ago` : `${Math.round(hours / 24)} days ago`);
 const INK = "#000";
 const SPOT = "#ffd21f";
@@ -53,7 +54,7 @@ function draw(fit) {
       fillOpacity: 1,
       opacity: 1,
     })
-      .bindTooltip(r.silent ? `${r.name}: last heard ${ago(data.hour - r.hour)}` : `${r.name}: ${plain(r.packets)} packets`)
+      .bindTooltip(r.silent ? `${r.name}: last heard ${ago(data.hour - r.hour)}` : r.alone ? `${r.name}: has a page of its own` : `${r.name}: ${plain(r.packets)} packets`)
       .on("click", () => choose(r.id))
       .addTo(dots);
   }
@@ -87,13 +88,15 @@ function bars(values) {
 }
 
 function lists() {
-  const { repeaters, areas } = data;
+  const { repeaters, areas, stations } = data;
   const silent = repeaters.filter((r) => r.silent);
   const active = repeaters.filter((r) => r.packets > 0);
   const boards = areas.reduce((n, a) => n + a.boards.length, 0);
   $("#summary").textContent = boards
     ? `In the last 24 hours, ${plain(boards)} ${boards === 1 ? "board" : "boards"} heard ${plain(active.length)} repeaters at work. ${silent.length ? `${silent.length} ${silent.length === 1 ? "has" : "have"} gone silent.` : "None has gone silent."}`
-    : "No board has joined yet. Yours could be the first.";
+    : stations.length
+      ? `${some(stations.length, "repeater shows", "repeaters show")} here what ${stations.length === 1 ? "it" : "they"} counted.`
+      : "No board has joined yet. Yours could be the first.";
   const fill = (section, rows) => {
     $(section).hidden = rows.length === 0;
     $(`${section} ol`).replaceChildren(...rows);
@@ -102,6 +105,7 @@ function lists() {
   const most = active[0]?.packets ?? 1;
   fill("#silent", silent.slice(0, 20).map((r) => row(r.name, ago(data.hour - r.hour), null, () => choose(r.id), true)));
   fill("#busy", active.slice(0, 10).map((r) => row(r.name, plain(r.packets), r.packets / most, () => choose(r.id))));
+  fill("#stations", stations.map((s) => row(s.name, ago(data.hour - s.hour), null, () => choose(s.id))));
   const top = data.links[0]?.[2] ?? 1;
   fill("#links", data.links.slice(0, 10).map(([a, b, n]) => row(`${by.get(a).name} and ${by.get(b).name}`, plain(n), n / top, () => choose(a, b))));
   $("#areas").hidden = areas.length === 0;
@@ -145,14 +149,16 @@ function choose(first, second) {
   });
   const parts = [
     make("h2", { textContent: r.name }),
-    make("p", { textContent: `${r.silent ? "Silent for much longer than usual. " : ""}Last heard ${ago(data.hour - r.hour)}. ${plain(r.packets)} packets went through it in the last 24 hours. Its ID starts with ${id(r)}.` }),
+    r.alone ? make("p", { textContent: `No board that hears it reports to this map, so these are the numbers that it counted itself. Its ID starts with ${id(r)}.` }) : make("p", { textContent: `${r.silent ? "Silent for much longer than usual. " : ""}Last heard ${ago(data.hour - r.hour)}. ${plain(r.packets)} packets went through it in the last 24 hours. Its ID starts with ${id(r)}.` }),
   ];
+  if (r.page) parts.push(make("p", {}, make("a", { href: `/hours?r=${r.page}`, textContent: "See it hour by hour" }), `. Newest numbers: ${ago(data.hour - r.until)}.`));
   if (near.size) {
     const list = [...near].sort((a, b) => b[1] - a[1]).slice(0, 6);
     parts.push(make("ol", {}, ...list.map(([k, n]) => row(by.get(k).name, plain(n), n / list[0][1], () => choose(k)))));
   }
   if (!place(r)) parts.push(make("p", { textContent: "It doesn’t announce where it is, so it isn’t on the map." }));
-  if (data.alerts) parts.push(form(r));
+  // Without a board that listens, nobody would notice
+  if (data.alerts && !r.alone) parts.push(form(r));
   box.replaceChildren(...parts, close);
   history.replaceState(null, "", `#${r.id}`);
   draw(false);
@@ -191,6 +197,13 @@ async function load(first) {
     for (const [a, b, n] of data.links) {
       const key = [a, b].sort().join(" ");
       pairs.set(key, (pairs.get(key) ?? 0) + n);
+    }
+    // One that boards hear too is the same repeater
+    for (const s of (data.stations ??= [])) {
+      let r = data.repeaters.find((r) => r.id === s.id);
+      if (!r) data.repeaters.push((r = { id: s.id, name: s.name, lat: s.lat, lon: s.lon, packets: 0, hour: s.hour, silent: false, alone: true }));
+      r.page = s.page;
+      r.until = s.hour;
     }
     data.links = [...pairs].map(([key, n]) => [...key.split(" "), n]).sort((a, b) => b[2] - a[2]);
   } catch {
