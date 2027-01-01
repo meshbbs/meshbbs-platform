@@ -71,6 +71,19 @@ export function ticks(low, high, zero, whole) {
 /// As many digits as it takes to tell them apart.
 export const digits = (ticks) => [0, 1, 2, 3, 4].find((n) => ticks.every((t) => Math.abs(t - Number(t.toFixed(n))) < 1e-9)) ?? 4;
 
+/// A little isn't nothing.
+export function written(value, n) {
+  const text = value.toLocaleString("en", { minimumFractionDigits: n, maximumFractionDigits: n });
+  return value > 0 && Number(value.toFixed(n)) === 0 ? `under ${(10 ** -n).toFixed(n)}` : text;
+}
+
+/// When a part of a day ends, by the clocks here. Once a year it has an hour less, and once one more.
+export function end(at, width) {
+  const then = new Date(at * 1000);
+  then.setHours(then.getHours() + width);
+  return then;
+}
+
 /// Parts without a gap in between.
 export function parts(all, width) {
   const lines = [];
@@ -92,9 +105,9 @@ if (typeof document !== "undefined") {
     return e;
   };
   const make = (tag, text, more = {}) => Object.assign(document.createElement(tag), { textContent: text, ...more });
-  const number = (v, digits) => v.toLocaleString("en", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const number = written;
   const when = (at, width) => new Date(at * 1000).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", ...(width < 24 ? { hour: "2-digit", minute: "2-digit" } : {}) });
-  const span = (at, width) => when(at, width) + (width > 1 && width < 24 ? ` to ${new Date((at + width * 3600) * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "");
+  const span = (at, width) => when(at, width) + (width > 1 && width < 24 ? ` to ${end(at, width).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "");
   const told = (p, c) => (p.low !== p.high ? `${number(p.low, c.digits)} to ${number(p.high, c.digits)}` : number(p.value, c.digits)) + (c.unit ? ` ${c.unit}` : "");
   const [W, H, L, R, T, B] = [440, 170, 46, 8, 8, 24];
 

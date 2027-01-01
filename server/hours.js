@@ -31,10 +31,7 @@ const plain = (text) => (typeof text === "string" ? text.replace(/[\p{C}\p{Zl}\p
 export async function code(db, body, now) {
   if (!isHex(body.key, 32)) return null;
   const code = random(16);
-  await db.batch([
-    db.prepare("DELETE FROM proofs WHERE until < ?1").bind(now),
-    db.prepare("INSERT INTO proofs (code, key, until) VALUES (?1, ?2, ?3)").bind(code, body.key, now + MINUTES),
-  ]);
+  await db.batch([db.prepare("INSERT INTO proofs (code, key, until) VALUES (?1, ?2, ?3)").bind(code, body.key, now + MINUTES)]);
   return { code };
 }
 

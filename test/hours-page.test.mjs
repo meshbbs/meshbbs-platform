@@ -1,7 +1,7 @@
 // What the page draws from the hours.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CHARTS, digits, parts, points as grouped, step, ticks } from "../public/hours.js";
+import { CHARTS, digits, end, parts, points as grouped, step, ticks, written } from "../public/hours.js";
 
 const hour = (n, more = {}) => ({ hour: n * 3600, minutes: 60, restarts: 0, battery: [4000, 4100], chip: [-3, 12], noise: -105, air: [36, 720], received: [300, 7], sent: [200, 10], errors: 0, duplicates: 0, neighbours: 4, repeaters: 11, clients: 23, adverts: 5, channel: 6, private: 2, posts: 0, ...more });
 const points = (hours, chart, width, zone = () => 0) => grouped(hours, chart, width, zone);
@@ -71,4 +71,16 @@ test("a day is a day where somebody looks at it", () => {
 
 test("numbers at the side that can be told apart", () => {
   for (const [all, n] of [[[4, 4.002, 4.004], 3], [[0, 0.25, 0.5], 2], [[0, 5, 10], 0], [[3.4, 3.6], 1]]) assert.equal(digits(all), n);
+});
+
+test("a little isn't nothing", () => {
+  assert.deepEqual([written(0, 1), written(0.0417, 1), written(0.3, 0), written(0.6, 0), written(-3, 0), written(1234.5, 1)], ["0.0", "under 0.1", "under 1", "1", "-3", "1,234.5"]);
+});
+
+test("a part of a day ends when the next one begins", { skip: process.env.TZ !== "Europe/Warsaw" && "only with TZ=Europe/Warsaw" }, () => {
+  // The night of March 29 has an hour less, and the one of October 25 one more
+  for (const [day, hours] of [["2026-03-29T00:00:00+01:00", 5], ["2026-10-25T00:00:00+02:00", 7], ["2026-12-01T00:00:00+01:00", 6]]) {
+    const at = Date.parse(day) / 1000;
+    assert.equal((end(at, 6) / 1000 - at) / 3600, hours);
+  }
 });
