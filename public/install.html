@@ -59,17 +59,17 @@
         <li><b>Give the radio MeshCore’s firmware.</b> Plug it into a computer. In Chrome or Edge, open <a href="https://flasher.meshcore.io">flasher.meshcore.io</a>, choose your radio and install <b>Companion USB</b>. Then <a href="#setup">set it up</a>.</li>
         <li><b>Plug the radio into the Pi</b> and check that it shows up.
 <pre>ls /dev/ttyACM* /dev/ttyUSB*</pre>You should see <code>/dev/ttyACM0</code>. If it has another name, put that in <a href="/manual#settings">the settings</a>.</li>
-        <li><b>Pick the right file.</b> Run this, and use <code>microbbs-arm64</code> if it says aarch64. For anything else, use <code>microbbs-armv6</code>.
+        <li><b>Pick the right file.</b> Run this, and use <code>minibbs-arm64</code> if it says aarch64. For anything else, use <code>minibbs-armv6</code>.
 <pre>uname -m</pre></li>
-        <li><b>Install it.</b> If you need the other file, change <code>microbbs-armv6</code> in both places. The files still have the name MicroBBS, which MiniBBS had until December 2026.
-<pre>curl -fLO https://github.com/meshbbs/meshbbs-micro/releases/latest/download/microbbs-armv6
-curl -fLO https://github.com/meshbbs/meshbbs-micro/releases/latest/download/microbbs.service
+        <li><b>Install it.</b> If you need the other file, change <code>minibbs-armv6</code> in both places.
+<pre>curl -fLO https://github.com/meshbbs/meshbbs-micro/releases/latest/download/minibbs-armv6
+curl -fLO https://github.com/meshbbs/meshbbs-micro/releases/latest/download/minibbs.service
 sudo useradd --system --groups dialout meshbbs
-sudo install -m 755 microbbs-armv6 /usr/local/bin/microbbs
-sudo cp microbbs.service /etc/systemd/system/
-sudo systemctl enable --now microbbs</pre></li>
+sudo install -m 755 minibbs-armv6 /usr/local/bin/minibbs
+sudo cp minibbs.service /etc/systemd/system/
+sudo systemctl enable --now minibbs</pre></li>
         <li><b>Check that it found the radio.</b>
-<pre>sudo -u meshbbs microbbs status</pre></li>
+<pre>sudo minibbs status</pre></li>
         <li><b>Say hello.</b> From your phone, message the radio: <code>REGISTER yourname</code>. It answers that you are the sysop.</li>
       </ol>
       <p>Next: <a href="/manual#settings">name your board</a>, <a href="/manual#join">put it on the map</a>, or <a href="/manual#chatbot">invite Hurtz</a>.</p>

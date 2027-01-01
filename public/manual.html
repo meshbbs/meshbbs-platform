@@ -132,7 +132,7 @@
     <section id="settings">
       <h2>MiniBBS settings</h2>
       <p>To change the name, the language or how the radio is connected, download <a href="https://github.com/meshbbs/meshbbs-micro/blob/main/config.example.toml">the example</a>, edit it, save it as <code>/etc/meshbbs/config.toml</code> and restart the board:</p>
-<pre>sudo systemctl restart microbbs</pre>
+<pre>sudo systemctl restart minibbs</pre>
     </section>
     <section id="plugins">
       <h2>Commands of your own</h2>
@@ -162,13 +162,13 @@ per_board = 30</pre>
     </section>
     <section id="join">
       <h2>Join the map</h2>
-      <p><a href="/map">The map</a> shows which links of the mesh are in use, which repeaters are busiest and which have gone silent. It’s made from what boards hear, so every board that joins makes it better. Add this to the MiniBBS settings, with your own names, and restart the board:</p>
-<pre>[publish]
-name = "Mill Hill"
-area = "Kraków, Poland"</pre>
-      <p>Every hour the board then sends how many packets it heard and which repeaters and links they used. It never sends messages, people or their positions. A board shows up after its third report. To see exactly what is sent, or to leave and delete everything:</p>
-<pre>sudo -u meshbbs microbbs publish show
-sudo -u meshbbs microbbs publish delete</pre>
+      <p><a href="/map">The map</a> shows which links of the mesh are in use, which repeaters are busiest and which have gone silent. It’s made from what boards hear, so every board that joins makes it better. On the Pi, with a name for your board and its town:</p>
+<pre>sudo minibbs map "Mill Hill" "Kraków"</pre>
+      <p>Every hour the board then sends how many packets it heard and which repeaters and links they used. It never sends messages, people or their positions. A board shows up after its third report.</p>
+      <p>To see whether it’s there, and exactly what it sends:</p>
+<pre>sudo minibbs map</pre>
+      <p>To leave, and delete everything there:</p>
+<pre>sudo minibbs map off</pre>
     </section>
     <section id="trust">
       <h2>What you can rely on</h2>
