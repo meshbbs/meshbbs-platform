@@ -7,9 +7,12 @@ import { LIMIT } from "./report.js";
 /// at least slow. hidden is for the site's owner.
 const SHOWN = "b.hidden = 0 AND b.reports >= 3";
 
+/// Not those that the site's owner doesn't want, whoever reports them.
+export const WANTED = "r.id NOT IN (SELECT substr(key, 1, 16) FROM unwanted)";
+
 /// Repeaters that every board still listening has missed for too long.
 export const SILENT = `SELECT r.id FROM repeaters r JOIN boards b ON b.id = r.board
-  WHERE ${SHOWN} AND b.hour >= ?1 - 3 GROUP BY r.id HAVING MIN(b.n - r.n - (${LIMIT})) >= 0`;
+  WHERE ${SHOWN} AND ${WANTED} AND b.hour >= ?1 - 3 GROUP BY r.id HAVING MIN(b.n - r.n - (${LIMIT})) >= 0`;
 
 const most = (counts) => [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
 const count = (map, key, n = 1) => map.set(key, (map.get(key) ?? 0) + n);
@@ -23,7 +26,7 @@ export async function view(db, now, window = 24) {
   const [boards, hours, claims, silent] = await db.batch([
     db.prepare(`SELECT id, name, area, hour FROM boards b WHERE ${SHOWN} AND b.hour >= ?1`).bind(from),
     db.prepare(`SELECT h.* FROM hours h JOIN boards b ON b.id = h.board WHERE ${SHOWN} AND h.hour >= ?1`).bind(from),
-    db.prepare(`SELECT r.id, r.name, r.lat, r.lon, r.hour, r.board FROM repeaters r JOIN boards b ON b.id = r.board WHERE ${SHOWN} AND r.hour >= ?1 AND r.id NOT IN (SELECT substr(key, 1, 16) FROM unwanted)`).bind(hour - 14 * 24),
+    db.prepare(`SELECT r.id, r.name, r.lat, r.lon, r.hour, r.board FROM repeaters r JOIN boards b ON b.id = r.board WHERE ${SHOWN} AND ${WANTED} AND r.hour >= ?1`).bind(hour - 14 * 24),
     db.prepare(SILENT).bind(hour),
   ]);
 

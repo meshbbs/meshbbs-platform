@@ -211,3 +211,20 @@ test("a repeater that the site's owner doesn't want isn't there, whoever reports
   const m = await view(db, at(START + 3));
   assert.deepEqual([m.repeaters.map((r) => r.id), m.links], [[B], []]);
 });
+
+test("nobody hears about a repeater that isn't on the map", async () => {
+  const db = database();
+  const { env, sent, token } = mailbox(db);
+  const SITE = "https://map.example.org";
+  const h = START + 96;
+  await hours(db, START, h, { heard: { [A]: 9 }, links: [] });
+  await ask(env, SITE, { email: "ola@example.org", repeater: A }, at(h));
+  await choose(db, { token: token(), choice: "yes" });
+  db.raw.exec(`INSERT INTO unwanted VALUES ('${A}${"0".repeat(48)}')`);
+  await hours(db, h, h + 7, { heard: {}, links: [] });
+  assert.equal(await check(env, SITE, at(h + 7)), 0);
+  assert.equal(await ask(env, SITE, { email: "jan@example.org", repeater: A }, at(h + 7)), "Which repeater?");
+  db.raw.exec("DELETE FROM unwanted");
+  assert.equal(await check(env, SITE, at(h + 7)), 1);
+  assert.equal(sent.length, 2);
+});

@@ -2,7 +2,7 @@
 // question until they confirm, every email can end it, and an address can be
 // blocked for good.
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { SILENT, view } from "./map.js";
+import { SILENT, WANTED, view } from "./map.js";
 import { hash } from "./report.js";
 
 const DAY = 86400;
@@ -25,7 +25,7 @@ export async function ask(env, site, { email, repeater }, now) {
   const db = env.DB;
   const sent = "Almost there: open the email we sent you and confirm. If nothing arrives, look in the spam folder.";
   const [known, blocked, theirs] = await db.batch([
-    db.prepare("SELECT 1 AS yes FROM repeaters WHERE id = ?1 LIMIT 1").bind(repeater),
+    db.prepare(`SELECT 1 AS yes FROM repeaters r WHERE r.id = ?1 AND ${WANTED} LIMIT 1`).bind(repeater),
     db.prepare("SELECT 1 AS yes FROM blocked WHERE email = ?1").bind(await hash(email)),
     db.prepare("SELECT repeater, created, confirmed FROM watches WHERE email = ?1").bind(email),
   ]);
@@ -84,7 +84,7 @@ export async function check(env, site, now) {
     db
       .prepare(
         `SELECT w.token, w.email, w.repeater, w.told, MAX(r.hour) AS hour FROM watches w JOIN repeaters r ON r.id = w.repeater
-         WHERE w.confirmed = 1 GROUP BY w.token`,
+         WHERE w.confirmed = 1 AND ${WANTED} GROUP BY w.token`,
       )
       .bind(),
   ]);

@@ -213,11 +213,17 @@ function form(r) {
   return f;
 }
 
+// Only the newest wish counts, or an old answer could bring back what is gone
+let wish = 0;
+
 async function load(first) {
+  const mine = ++wish;
   try {
     const r = await fetch("/api/map");
     if (!r.ok) throw new Error(r.status);
-    data = await r.json();
+    const found = await r.json();
+    if (mine !== wish) return;
+    data = found;
     // Both directions of a link are one line
     const pairs = new Map();
     for (const [a, b, n] of data.links) {
