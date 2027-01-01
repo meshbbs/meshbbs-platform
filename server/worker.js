@@ -110,7 +110,8 @@ export default {
       if (pathname === "/api/alerts/choose" && post) return await form(request, env, (b) => choose(env.DB, b));
       return say("There is nothing here.", 404);
     } catch (e) {
-      console.error(JSON.stringify({ message: "failed", path: pathname, error: e instanceof Error ? e.message : String(e) }));
+      // Whoever has the address of a repeater's page can see it, so that doesn't belong in a log
+      console.error(JSON.stringify({ message: "failed", path: pathname.replace(/^(\/api\/hours\/)[0-9a-f]{20}$/, "$1<page>"), error: e instanceof Error ? e.message : String(e) }));
       return say("Something broke here. Please try again later.", 503);
     }
   },

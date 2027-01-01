@@ -24,6 +24,8 @@ const ahead = (at) => -60 * new Date(at * 1000).getTimezoneOffset();
 /// [{at, low, high, value}], with at in seconds. Nothing for a time without any hours. A day is one
 /// of those who look at it, and not of Greenwich.
 export function points(hours, chart, width, zone = ahead) {
+  // An hour is an hour everywhere
+  if (width === 1) zone = () => 0;
   const groups = new Map();
   for (const h of hours) {
     const here = Math.floor((h.hour + zone(h.hour)) / 3600 / width) * width * 3600;
@@ -45,7 +47,8 @@ export function points(hours, chart, width, zone = ahead) {
       value = Math.max(...some.map(chart.most));
     } else {
       if (!minutes) continue;
-      const sum = some.reduce((n, h) => n + (chart.share ?? chart.count)(h), 0);
+      // In less than a minute it can count something too, but that says nothing about an hour
+      const sum = some.filter((h) => h.minutes).reduce((n, h) => n + (chart.share ?? chart.count)(h), 0);
       value = chart.share ? Math.min(100, (100 * sum) / (minutes * 60)) : (sum * 60) / minutes;
     }
     all.push({ at, low: low ?? value, high: high ?? value, value });
@@ -114,10 +117,10 @@ if (typeof document !== "undefined") {
       picture.append(t);
     }
     // Midnights, as many as fit
-    const day = 86400 * Math.max(1, Math.ceil(days / 6));
-    const first = new Date(to * 1000);
-    first.setHours(0, 0, 0, 0);
-    for (let at = first / 1000; at > from; at -= day) {
+    const night = new Date(to * 1000);
+    night.setHours(0, 0, 0, 0);
+    for (; night / 1000 > from; night.setDate(night.getDate() - Math.max(1, Math.ceil(days / 6)))) {
+      const at = night / 1000;
       if (x(at) > W - 24 || x(at) < L + 14) continue;
       const t = svg("text", { x: x(at), y: H - 6, "text-anchor": "middle" });
       t.textContent = new Date(at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" });

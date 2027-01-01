@@ -154,6 +154,15 @@ test("after two years nothing is left, also if nobody sends any more", async () 
   assert.equal(s.env.DB.raw.prepare("SELECT COUNT(*) AS n FROM proofs").get().n, 0);
 });
 
+test("a page's address isn't in the log", async (t) => {
+  const s = site();
+  const { page } = await joined(s);
+  const log = t.mock.method(console, "error", () => {});
+  s.env.DB.batch = async () => { throw new Error("no database"); };
+  assert.equal((await s.call(page)).status, 503);
+  assert.ok(!JSON.stringify(log.mock.calls.map((c) => c.arguments)).includes(page));
+});
+
 test("a name without tricks", async () => {
   const s = site();
   assert.equal((await s.call((await joined(s, repeater(), "‮evil\n" + "x".repeat(50))).page)).name.length, 32);

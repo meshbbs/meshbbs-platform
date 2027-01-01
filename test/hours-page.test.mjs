@@ -19,6 +19,17 @@ test("half an hour counts as half an hour", () => {
   const all = [hour(480, { minutes: 30, air: [18, 0], channel: 3, private: 0 }), hour(481, { minutes: 0, air: [0, 0] })];
   assert.deepEqual(points(all, chart("sending"), 1).map((p) => p.value), [1]);
   assert.deepEqual(points(all, chart("messages"), 1).map((p) => p.value), [6]);
+  assert.deepEqual(points(all, chart("messages"), 6).map((p) => p.value), [6]);
+});
+
+test("an hour is an hour, also in India and when the clocks change", () => {
+  const change = Date.UTC(2026, 9, 25, 1) / 1000;
+  const night = [-2, -1, 0, 1].map((n) => hour(change / 3600 + n));
+  for (const zone of [(at) => (at < change ? 7200 : 3600), () => 5.5 * 3600]) {
+    const all = points(night, chart("clients"), 1, zone);
+    assert.deepEqual(all.map((p) => p.at), night.map((h) => h.hour));
+    assert.equal(parts(all, 1).length, 1);
+  }
 });
 
 test("several hours together: people are never added up", () => {
