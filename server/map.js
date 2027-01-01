@@ -20,7 +20,7 @@ export async function view(db, now, window = 24) {
   const [boards, hours, claims, silent, stations] = await db.batch([
     db.prepare(`SELECT id, name, area, hour FROM boards b WHERE ${SHOWN} AND b.hour >= ?1`).bind(from),
     db.prepare(`SELECT h.* FROM hours h JOIN boards b ON b.id = h.board WHERE ${SHOWN} AND h.hour >= ?1`).bind(from),
-    db.prepare(`SELECT r.id, r.name, r.lat, r.lon, r.hour, r.board FROM repeaters r JOIN boards b ON b.id = r.board WHERE ${SHOWN} AND r.hour >= ?1`).bind(hour - 14 * 24),
+    db.prepare(`SELECT r.id, r.name, r.lat, r.lon, r.hour, r.board FROM repeaters r JOIN boards b ON b.id = r.board WHERE ${SHOWN} AND r.hour >= ?1 AND r.id NOT IN (SELECT substr(key, 1, 16) FROM unwanted)`).bind(hour - 14 * 24),
     db.prepare(SILENT).bind(hour),
     db.prepare(LISTED).bind(hour),
   ]);

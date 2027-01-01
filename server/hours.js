@@ -3,8 +3,9 @@
 //
 //   POST /api/hours/code   {key}                          -> {code}         to be signed by the repeater
 //   POST /api/hours/join   {key, name, code, signature}   -> {page, token, listed}
-//   POST /api/hours/add    {page, size, records}, with the token -> {hours, records}  the app deletes only after this
-//   POST /api/hours/listing {page, listed, name, lat, lon}, with the token -> {listed}  on the map, or only for who has the address
+//   POST /api/hours/add    {page, size, records}, with the token -> {hours, records, listed}  the app deletes only after this
+//   POST /api/hours/listing {page, listed, name, lat, lon}, with the token -> {listed}  on the map, or only for who has the address.
+//                                                           Without listed that stays, and without lat and lon it has no place
 //   POST /api/hours/leave  {all}, with the token          -> {}
 //   GET  /api/hours/<page>?days=30                        -> {name, listed, until, hours}
 //
@@ -112,24 +113,32 @@ export async function add(db, token, body, now) {
   }
   if (todo.length) await db.batch(todo);
   // The app compares this with what it has sent, before the repeater may delete anything
-  return { hours: todo.length, records: all.length / size };
+  const known = await one(db, db.prepare("SELECT listed FROM stations WHERE id = ?1").bind(id));
+  return { hours: todo.length, records: all.length / size, listed: known?.listed === 1 };
 }
 
-/// On the map, or only for who has the address. What one admin chooses is so for all of them.
+/// On the map, or only for who has the address. What one admin chooses is so for all of them, and an app
+/// that only knows a new name or place leaves it as it is.
 export async function listing(db, token, body) {
   const id = await station(db, token);
   if (!id) return await stranger(db, body);
   if (body.page !== undefined && body.page !== id) return null;
-  const { listed, lat = null, lon = null } = body;
+  const { listed = null, lat = null, lon = null } = body;
   const within = (n, most) => typeof n === "number" && Math.abs(n) <= most;
-  if (typeof listed !== "boolean" || (lat === null) !== (lon === null) || (lat !== null && !(within(lat, 90) && within(lon, 180)))) return null;
+  if ((listed !== null && typeof listed !== "boolean") || (lat === null) !== (lon === null) || (lat !== null && !(within(lat, 90) && within(lon, 180)))) return null;
   // A repeater without a place says 0, 0. Off the map, its place is nobody's business
-  const placed = listed && lat !== null && (lat !== 0 || lon !== 0);
+  const placed = lat !== null && (lat !== 0 || lon !== 0);
   const short = (n) => (placed ? Math.round(n * 1e5) / 1e5 : null);
   // Repeaters get new names too. Without one, the old one stays
   const done = await one(
     db,
-    db.prepare("UPDATE stations SET listed = ?2, lat = ?3, lon = ?4, name = COALESCE(NULLIF(?5, ''), name) WHERE id = ?1 RETURNING listed").bind(id, listed ? 1 : 0, short(lat), short(lon), plain(body.name)),
+    db
+      .prepare(
+        `UPDATE stations SET listed = COALESCE(?2, listed), name = COALESCE(NULLIF(?5, ''), name),
+           lat = CASE COALESCE(?2, listed) WHEN 1 THEN ?3 END, lon = CASE COALESCE(?2, listed) WHEN 1 THEN ?4 END
+         WHERE id = ?1 RETURNING listed`,
+      )
+      .bind(id, listed === null ? null : Number(listed), short(lat), short(lon), plain(body.name)),
   );
   return done ? { listed: done.listed === 1 } : false;
 }

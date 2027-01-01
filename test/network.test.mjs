@@ -203,3 +203,11 @@ test("the front door", async () => {
   assert.equal((await go("/api/report", report(hour(START)), {}, down)).status, 503);
   console.error = error;
 });
+
+test("a repeater that the site's owner doesn't want isn't there, whoever reports it", async () => {
+  const db = database();
+  await hours(db, START, START + 3);
+  db.raw.exec(`INSERT INTO unwanted VALUES ('${A}${"0".repeat(48)}')`);
+  const m = await view(db, at(START + 3));
+  assert.deepEqual([m.repeaters.map((r) => r.id), m.links], [[B], []]);
+});

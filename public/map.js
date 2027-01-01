@@ -26,6 +26,8 @@ const dots = L.layerGroup().addTo(map);
 
 let data;
 let chosen = null;
+/// Of the repeaters with a page of their own, not only the first ones.
+let all = false;
 
 const id = (r) => r.id.slice(0, 4).toUpperCase();
 const place = (r) => (r.lat === null ? null : [r.lat, r.lon]);
@@ -107,7 +109,10 @@ function lists() {
   const most = active[0]?.packets ?? 1;
   fill("#silent", silent.slice(0, 20).map((r) => row(r.name, ago(data.hour - r.hour), null, () => choose(r.id), true)));
   fill("#busy", active.slice(0, 10).map((r) => row(r.name, plain(r.packets), r.packets / most, () => choose(r.id))));
-  fill("#stations", [...stations].sort((a, b) => b.hour - a.hour || (a.name < b.name ? -1 : 1)).slice(0, 20).map((s) => row(s.name, ago(data.hour - s.hour), null, () => choose(s.id))));
+  const pages = [...stations].sort((a, b) => b.hour - a.hour || (a.name < b.name ? -1 : 1));
+  fill("#stations", pages.slice(0, all ? pages.length : 10).map((s) => row(s.name, ago(data.hour - s.hour), null, () => choose(s.id))));
+  $("#stations button.quiet").hidden = all || pages.length <= 10;
+  $("#stations button.quiet").textContent = `Show all ${plain(pages.length)}`;
   const top = data.links[0]?.[2] ?? 1;
   fill("#links", data.links.slice(0, 10).map(([a, b, n]) => row(`${by.get(a).name} and ${by.get(b).name}`, plain(n), n / top, () => choose(a, b))));
   $("#areas").hidden = areas.length === 0;
@@ -147,6 +152,7 @@ function choose(first, second) {
   const box = $("#one");
   box.hidden = !r;
   if (!r) return draw(false);
+  box.dataset.alone = Boolean(r.alone);
   const by = new Map(data.repeaters.map((x) => [x.id, x]));
   const near = new Map();
   for (const [a, b, n] of data.links) {
@@ -223,11 +229,16 @@ async function load(first) {
   draw(first);
   // Not all of it again, because somebody may be writing their address there
   const open = data.repeaters.find((r) => r.id === chosen);
-  if (open) $("#one .own").replaceWith(own(open));
+  if (open && $("#one").dataset.alone !== String(Boolean(open.alone))) choose(chosen);
+  else if (open) $("#one .own").replaceWith(own(open));
   else if (chosen) leave();
   const wanted = location.hash.slice(1);
   if (first && data.repeaters.some((r) => r.id === wanted)) choose(wanted);
 }
 
+$("#stations button.quiet").addEventListener("click", () => {
+  all = true;
+  lists();
+});
 await load(true);
 setInterval(() => document.visibilityState === "visible" && load(false), 10 * 60_000);

@@ -54,7 +54,7 @@ test("an admin joins, sends hours, and anybody with the address sees them", asyn
   const s = site();
   const { page, token } = await joined(s);
   assert.match(page, /^[0-9a-f]{20}$/);
-  assert.deepEqual(await send(s, token, [record(HOUR - 2), record(HOUR - 1, { battery: [0, 0], chip: [-128, -128], noise: 0 })]), { status: 200, hours: 2, records: 2 });
+  assert.deepEqual(await send(s, token, [record(HOUR - 2), record(HOUR - 1, { battery: [0, 0], chip: [-128, -128], noise: 0 })]), { status: 200, hours: 2, records: 2, listed: false });
   const { name, hours } = await s.call(page);
   assert.equal(name, "Mill Hill");
   assert.deepEqual(hours[0], {
@@ -238,11 +238,18 @@ test("unlisted until an admin makes it public, and then it's on the map", async 
     await set({ ...here, name });
     assert.equal((await shown())[0].name, "Wieża");
   }
+  // An app that only knows a new name or place changes nothing else, whatever it thinks is set
+  assert.deepEqual(await set({ page: a.page, name: "Hill", lat: 1, lon: 2 }, b.token), { status: 200, listed: true });
+  assert.deepEqual((await shown()).map((x) => [x.name, x.lat, x.lon]), [["Hill", 1, 2]]);
+  assert.equal((await send(s, b.token, [record(HOUR - 2)])).listed, true);
   // Off the map, its place is gone, and the page stays
   assert.deepEqual(await set({ ...here, listed: false }, b.token), { status: 200, listed: false });
   assert.deepEqual(await shown(), []);
   assert.deepEqual({ ...s.env.DB.raw.prepare("SELECT listed, lat, lon FROM stations").get() }, { listed: 0, lat: null, lon: null });
   assert.equal((await s.call(a.page)).hours.length, 2);
+  assert.deepEqual(await set({ name: "Hill 2", lat: 1, lon: 2 }), { status: 200, listed: false });
+  assert.deepEqual({ ...s.env.DB.raw.prepare("SELECT name, listed, lat, lon FROM stations").get() }, { name: "Hill 2", listed: 0, lat: null, lon: null });
+  assert.equal((await send(s, token, [record(HOUR - 2)])).listed, false);
   await set(here);
   assert.equal((await shown()).length, 1);
   await s.call("leave", { all: true }, token);
@@ -257,7 +264,7 @@ test("only its admins put a repeater on the map, and only where there are places
   const set = (body, t = a.token) => s.call("listing", body, t);
   for (const t of ["", "ab".repeat(32), "x"]) assert.equal((await set({ page: a.page, listed: true }, t)).status, 401);
   for (const body of [
-    {}, { listed: 1 }, { listed: "true" }, { listed: true, lat: 50 }, { listed: true, lon: 19 }, { listed: true, lat: 91, lon: 0 }, { listed: true, lat: 0, lon: -181 },
+    { listed: 1 }, { lat: 5 }, { lat: 95, lon: 5 }, { listed: "true" }, { listed: true, lat: 50 }, { listed: true, lon: 19 }, { listed: true, lat: 91, lon: 0 }, { listed: true, lat: 0, lon: -181 },
     { listed: true, lat: "50", lon: "19" }, { listed: true, lat: [50], lon: [19] }, { page: b.page, listed: true }, { page: "x", listed: true },
   ]) {
     assert.equal((await set(body)).status, 400, JSON.stringify(body));
