@@ -10,7 +10,7 @@ map.
 
 How the networks are doing, on OpenStreetMap: which links are in
 use, which repeaters carry the most traffic, and which have gone silent. The
-numbers come from [MicroBBS](https://github.com/meshbbs/meshbbs-micro) boards
+numbers come from [MiniBBS](https://github.com/meshbbs/meshbbs-mini) boards
 whose owners joined.
 
 It shows no messages, no people and nobody's position. A repeater is where its

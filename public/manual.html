@@ -131,7 +131,7 @@
     </section>
     <section id="settings">
       <h2>MiniBBS settings</h2>
-      <p>To change the name, the language or how the radio is connected, download <a href="https://github.com/meshbbs/meshbbs-micro/blob/main/config.example.toml">the example</a>, edit it, save it as <code>/etc/meshbbs/config.toml</code> and restart the board:</p>
+      <p>To change the name, the language or how the radio is connected, download <a href="https://github.com/meshbbs/meshbbs-mini/blob/main/config.example.toml">the example</a>, edit it, save it as <code>/etc/meshbbs/config.toml</code> and restart the board:</p>
 <pre>sudo systemctl restart minibbs</pre>
     </section>
     <section id="plugins">
@@ -144,11 +144,11 @@ echo "Hello $MESHBBS_USER, you said: $text"</pre>
 <pre>[plugins.hello]
 run = "/usr/local/lib/meshbbs/hello"
 help = "HELLO &lt;text&gt;"</pre>
-      <p>A plugin can read everything the board can, so only add programs you trust. The <a href="https://github.com/meshbbs/meshbbs-micro#commands-of-your-own">instructions</a> have the details, and a weather plugin to start from.</p>
+      <p>A plugin can read everything the board can, so only add programs you trust. The <a href="https://github.com/meshbbs/meshbbs-mini#commands-of-your-own">instructions</a> have the details, and a weather plugin to start from.</p>
     </section>
     <section id="chatbot">
       <h2>Hurtz, the chatbot</h2>
-      <p>To let your members write <code>HURTZ</code> and anything they like, put <a href="https://github.com/meshbbs/meshbbs-micro/releases/latest/download/chat">this file</a> on the Pi as <code>/usr/local/lib/meshbbs/chat</code>, make it executable with <code>chmod 755</code>, and add this to the settings:</p>
+      <p>To let your members write <code>HURTZ</code> and anything they like, put <a href="https://github.com/meshbbs/meshbbs-mini/releases/latest/download/chat">this file</a> on the Pi as <code>/usr/local/lib/meshbbs/chat</code>, make it executable with <code>chmod 755</code>, and add this to the settings:</p>
 <pre>[plugins.hurtz]
 run = "/usr/local/lib/meshbbs/chat"
 also = ["hertz"]

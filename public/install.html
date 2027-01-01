@@ -62,8 +62,8 @@
         <li><b>Pick the right file.</b> Run this, and use <code>minibbs-arm64</code> if it says aarch64. For anything else, use <code>minibbs-armv6</code>.
 <pre>uname -m</pre></li>
         <li><b>Install it.</b> If you need the other file, change <code>minibbs-armv6</code> in both places.
-<pre>curl -fLO https://github.com/meshbbs/meshbbs-micro/releases/latest/download/minibbs-armv6
-curl -fLO https://github.com/meshbbs/meshbbs-micro/releases/latest/download/minibbs.service
+<pre>curl -fLO https://github.com/meshbbs/meshbbs-mini/releases/latest/download/minibbs-armv6
+curl -fLO https://github.com/meshbbs/meshbbs-mini/releases/latest/download/minibbs.service
 sudo useradd --system --groups dialout meshbbs
 sudo install -m 755 minibbs-armv6 /usr/local/bin/minibbs
 sudo cp minibbs.service /etc/systemd/system/
