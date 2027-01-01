@@ -4,7 +4,7 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { test } from "node:test";
 import worker from "../server/worker.js";
 import * as hours from "../server/hours.js";
-import { view } from "../server/map.js";
+import { stations } from "../server/map.js";
 const { EPOCH, read } = hours;
 import { database } from "./database.mjs";
 
@@ -215,7 +215,7 @@ test("unlisted until an admin makes it public, and then it's on the map", async 
   const s = site();
   const a = await joined(s);
   const { token } = a;
-  const shown = async () => (await view(s.env.DB, NOW)).stations;
+  const shown = () => stations(s.env.DB, NOW);
   const set = (body, t = token) => s.call("listing", body, t);
   const here = { listed: true, lat: 50.0614312, lon: 19.937 };
   await send(s, token, [record(HOUR - 3), record(HOUR - 2)]);
@@ -269,7 +269,7 @@ test("only its admins put a repeater on the map, and only where there are places
   ]) {
     assert.equal((await set(body)).status, 400, JSON.stringify(body));
   }
-  assert.deepEqual((await view(s.env.DB, NOW)).stations, []);
+  assert.deepEqual((await stations(s.env.DB, NOW)), []);
 });
 
 test("what the site's owner doesn't want stays off the map, also after joining again", async () => {
@@ -280,7 +280,7 @@ test("what the site's owner doesn't want stays off the map, also after joining a
   const b = await joined(s, a.r);
   await send(s, b.token, [record(HOUR - 1)]);
   assert.equal((await s.call("listing", { listed: true }, b.token)).listed, true);
-  assert.deepEqual((await view(s.env.DB, NOW)).stations, []);
+  assert.deepEqual((await stations(s.env.DB, NOW)), []);
   assert.equal((await s.call(b.page)).hours.length, 1);
 });
 
@@ -288,7 +288,7 @@ test("on the map as long as something comes", async () => {
   const s = site();
   const { token } = await joined(s);
   await s.call("listing", { listed: true }, token);
-  const shown = async (later) => (await view(s.env.DB, NOW + later * 86400)).stations.length;
+  const shown = async (later) => (await stations(s.env.DB, NOW + later * 86400)).length;
   assert.equal(await shown(0), 0);
   // Like its page, which shows an hour when it's over, and 30 days when it opens
   await send(s, token, [record(HOUR)]);
@@ -306,7 +306,7 @@ test("as many as the map can take, and the front door knows the way", async () =
     add.run(id, id.padStart(64, "0"), i === 2000 ? "A new one" : "x", i);
     one.run(id, HOUR - 1);
   }
-  const all = (await view(s.env.DB, NOW)).stations;
+  const all = await stations(s.env.DB, NOW);
   assert.deepEqual([all.length, all.some((x) => x.name === "A new one")], [2000, false]);
   const r = await worker.fetch(new Request("https://meshbbs.org/api/map"), { ...s.env, ALERTS_FROM: "" });
   assert.equal((await r.json()).stations.length, 2000);

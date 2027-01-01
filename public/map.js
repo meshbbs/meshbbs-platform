@@ -142,44 +142,56 @@ function leave() {
   choose(null);
 }
 
-/// Its admin can take the page off the map while somebody looks.
-const own = (r) =>
-  make("p", { className: "own", hidden: !r.page }, ...(r.page ? [make("a", { href: `/hours?r=${r.page}`, textContent: "See it hour by hour" }), `. Newest numbers: ${ago(data.hour - r.until)}.`] : []));
+/// Without a board that listens, nobody would notice.
+const alarmed = (r) => Boolean(data.alerts && !r.alone);
 
-function choose(first, second) {
-  chosen = first;
-  const r = data.repeaters.find((x) => x.id === first);
-  const box = $("#one");
-  box.hidden = !r;
-  if (!r) return draw(false);
-  box.dataset.alone = Boolean(r.alone);
-  const by = new Map(data.repeaters.map((x) => [x.id, x]));
+function about(r) {
   const near = new Map();
   for (const [a, b, n] of data.links) {
     if (a === r.id) near.set(b, (near.get(b) ?? 0) + n);
     if (b === r.id) near.set(a, (near.get(a) ?? 0) + n);
   }
-  const close = make("button", { type: "button", className: "quiet", textContent: "Close" });
-  close.addEventListener("click", leave);
-  const parts = [
-    make("h2", { textContent: r.name }),
-    r.alone ? make("p", { textContent: `No board that hears it reports to this map, so these are the numbers that it counted itself. Its ID starts with ${id(r)}.` }) : make("p", { textContent: `${r.silent ? "Silent for much longer than usual. " : ""}Last heard ${ago(data.hour - r.hour)}. ${plain(r.packets)} packets went through it in the last 24 hours. Its ID starts with ${id(r)}.` }),
-  ];
-  parts.push(own(r));
+  const text = r.alone
+    ? "No board that hears it reports to this map, so these are the numbers that it counted itself."
+    : `${r.silent ? "Silent for much longer than usual. " : ""}Last heard ${ago(data.hour - r.hour)}. ${plain(r.packets)} packets went through it in the last 24 hours.`;
+  const parts = [make("h2", { textContent: r.name }), make("p", { textContent: `${text} Its ID starts with ${id(r)}.` })];
+  if (r.page) parts.push(make("p", {}, make("a", { href: `/hours?r=${r.page}`, textContent: "See it hour by hour" }), `. Newest numbers: ${ago(data.hour - r.until)}.`));
   if (near.size) {
+    const by = new Map(data.repeaters.map((x) => [x.id, x]));
     const list = [...near].sort((a, b) => b[1] - a[1]).slice(0, 6);
     parts.push(make("ol", {}, ...list.map(([k, n]) => row(by.get(k).name, plain(n), n / list[0][1], () => choose(k)))));
   }
   if (!place(r)) parts.push(make("p", { textContent: "It doesn’t announce where it is, so it isn’t on the map." }));
-  // Without a board that listens, nobody would notice
-  if (data.alerts && !r.alone) parts.push(form(r));
-  box.replaceChildren(...parts, close);
+  return make("div", { className: "about" }, ...parts);
+}
+
+function choose(first, second) {
+  chosen = first;
+  const by = new Map(data.repeaters.map((x) => [x.id, x]));
+  const r = by.get(first);
+  const box = $("#one");
+  box.hidden = !r;
+  if (!r) return draw(false);
+  const close = make("button", { type: "button", className: "quiet", textContent: "Close" });
+  close.addEventListener("click", leave);
+  box.replaceChildren(about(r), ...(alarmed(r) ? [form(r)] : []), close);
   history.replaceState(null, "", `#${r.id}`);
   draw(false);
   const where = [r, by.get(second)].filter((x) => x && place(x)).map(place);
   if (where.length > 1) map.fitBounds(where, { padding: [80, 80], maxZoom: 13 });
   else if (where.length) map.panTo(where[0]);
   box.scrollIntoView({ block: "nearest" });
+}
+
+/// What is open changes too, but not the form, because somebody may be writing their address there.
+function refresh() {
+  if (!chosen) return;
+  const r = data.repeaters.find((x) => x.id === chosen);
+  if (!r) return leave();
+  $("#one .about").replaceWith(about(r));
+  const old = $("#one form");
+  if (old && !alarmed(r)) old.remove();
+  if (!old && alarmed(r)) $("#one .about").after(form(r));
 }
 
 function form(r) {
@@ -227,11 +239,7 @@ async function load(first) {
   }
   lists();
   draw(first);
-  // Not all of it again, because somebody may be writing their address there
-  const open = data.repeaters.find((r) => r.id === chosen);
-  if (open && $("#one").dataset.alone !== String(Boolean(open.alone))) choose(chosen);
-  else if (open) $("#one .own").replaceWith(own(open));
-  else if (chosen) leave();
+  refresh();
   const wanted = location.hash.slice(1);
   if (first && data.repeaters.some((r) => r.id === wanted)) choose(wanted);
 }
@@ -241,4 +249,6 @@ $("#stations button.quiet").addEventListener("click", () => {
   lists();
 });
 await load(true);
-setInterval(() => document.visibilityState === "visible" && load(false), 10 * 60_000);
+const again = () => document.visibilityState === "visible" && load(false);
+setInterval(again, 10 * 60_000);
+document.addEventListener("visibilitychange", again);

@@ -3,7 +3,7 @@
 // move them.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { LARGEST, parse, save } from "./report.js";
-import { view } from "./map.js";
+import { stations, view } from "./map.js";
 import { ask, check, choose } from "./alerts.js";
 import { answer, called, forget } from "./chat.js";
 import * as hours from "./hours.js";
@@ -86,7 +86,7 @@ let map = { until: 0, text: "" };
 
 async function show(env, now) {
   if (now >= map.until) {
-    const text = JSON.stringify({ ...(await view(env.DB, now)), alerts: Boolean(env.ALERTS_FROM) });
+    const text = JSON.stringify({ ...(await view(env.DB, now)), stations: await stations(env.DB, now), alerts: Boolean(env.ALERTS_FROM) });
     map = { until: now + 60, text };
   }
   return new Response(map.text, { headers: { "Content-Type": "application/json", ...SAFE, "Cache-Control": "public, max-age=60" } });
