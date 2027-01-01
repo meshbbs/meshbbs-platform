@@ -12,7 +12,8 @@
   "ratelimits": [
     { "name": "REPORTS", "namespace_id": "7301", "simple": { "limit": 10, "period": 60 } },
     { "name": "SIGNUPS", "namespace_id": "7302", "simple": { "limit": 3, "period": 60 } },
-    { "name": "CHATS", "namespace_id": "7303", "simple": { "limit": 6, "period": 60 } }
+    { "name": "CHATS", "namespace_id": "7303", "simple": { "limit": 6, "period": 60 } },
+    { "name": "HOURS", "namespace_id": "7304", "simple": { "limit": 20, "period": 60 } }
   ],
   "ai": { "binding": "AI", "remote": true },
   // Reports arrive in the first minutes of every hour
