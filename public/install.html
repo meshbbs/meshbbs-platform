@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install MeshBBS</title>
-<meta name="description" content="Which radios MeshBBS runs on, and step by step: MiniBBS on a Raspberry Pi, a board inside a XIAO ESP32-S3, and where the versions for nRF52840 radios stand.">
+<meta name="description" content="Which radios MeshBBS runs on, and step by step: MiniBBS on a Raspberry Pi, and where the versions for repeaters, handhelds and dongles stand.">
 <meta name="theme-color" content="#ffd21f">
 <link rel="preload" href="/font/sofia-head.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -36,11 +36,7 @@
       <li><a href="#pi">Raspberry Pi</a></li>
       <li><a href="#bluetooth">Raspberry Pi, without a cable</a></li>
       <li><a href="#setup">Set up the radio</a></li>
-      <li><a href="#xiao">XIAO ESP32-S3</a></li>
-      <li><a href="#dfu">If the XIAO doesn’t answer</a></li>
-      <li><a href="#update">Update the XIAO</a></li>
       <li><a href="#nrf">L1 Pro and nRF52840</a></li>
-      <li><a href="#linux">One small file for Linux</a></li>
     </ul>
   </nav>
   <article>
@@ -50,7 +46,7 @@
         <thead><tr><th scope="col">Chips</th><th scope="col">For example</th><th scope="col">Today</th></tr></thead>
         <tbody>
           <tr><th scope="row">nRF52840 <span>with SX1262</span></th><td><b>Handhelds:</b> Seeed Wio Tracker L1 and L1 Pro<br><b>Repeaters:</b> Seeed SenseCAP Solar Node P1 and P1 Pro, XIAO nRF52840 with Wio-SX1262</td><td><b>In testing.</b> The first one runs on a SenseCAP P1 Pro. No download yet. <a href="https://github.com/meshbbs/meshbbs-firmware">Follow the tests</a></td></tr>
-          <tr><th scope="row">ESP32-S3 <span>with SX1262</span></th><td><b>Repeaters:</b> Seeed XIAO ESP32-S3 with Wio-SX1262</td><td><b>Yes,</b> with an earlier version. <a href="/install#xiao">Install it</a></td></tr>
+          <tr><th scope="row">ESP32-S3 <span>with SX1262</span></th><td><b>USB dongles:</b> Seeed XIAO ESP32-S3 with Wio-SX1262</td><td><b>In testing.</b> No download yet</td></tr>
           <tr><th scope="row">Raspberry Pi <span>BCM2835 to BCM2712, RP3A0</span></th><td>Pi Zero, Zero 2 W, 3, 4 and 5, with any MeshCore radio on USB</td><td><b>Yes.</b> <a href="/install#pi">Install MiniBBS</a></td></tr>
         </tbody>
       </table>
@@ -93,7 +89,7 @@ exit</pre></li>
     </section>
     <section id="setup">
       <h2>Set up the radio</h2>
-      <p>For the radio on a Pi and for the XIAO. Do it once, before the board starts.</p>
+      <p>For the radio on a Pi. Do it once, before the board starts.</p>
       <ol class="steps">
         <li><b>Set your region and a name.</b> In Chrome or Edge, open <a href="https://app.meshcore.nz">app.meshcore.nz</a> and connect over USB. Choose the preset your local network uses, and name the radio, for example “Town BBS”.</li>
         <li><b>Introduce it to your phone.</b> Send an advert from the radio and one from your phone, so each appears in the other’s contacts.</li>
@@ -101,39 +97,10 @@ exit</pre></li>
         <li><b>Close the app</b> and unplug the radio.</li>
       </ol>
     </section>
-    <section id="xiao">
-      <h2>A board inside a XIAO ESP32-S3</h2>
-      <p>This is the earlier version for the Seeed XIAO ESP32-S3 with Wio-SX1262, and only for that: on another radio it will not start. It can repeat too, but it needs the radio to itself and can’t be managed from the app. It has been tested in an emulator, not on a real radio. It erases everything on the radio first.</p>
-      <ol class="steps">
-        <li><b>Install the flashing tool.</b> It needs Python.
-<pre>pip install esptool</pre></li>
-        <li><b>Choose a file.</b> <code>nanobbs-repeater-xiao-s3-full.bin</code> is a board that also passes on other people’s messages. Use it high up, with a good view. <code>nanobbs-xiao-s3-full.bin</code> is only a board.</li>
-        <li><b>Download it and write it to the radio.</b>
-<pre>curl -fLO https://github.com/meshbbs/meshbbs-nano/releases/latest/download/nanobbs-repeater-xiao-s3-full.bin
-esptool --chip esp32s3 write_flash --erase-all 0x0 nanobbs-repeater-xiao-s3-full.bin</pre></li>
-        <li><b><a href="#setup">Set up the radio</a>,</b> then move it to its place and power it from any USB supply or battery. The very first start can take a minute, while it prepares its storage.</li>
-        <li><b>Say hello.</b> From your phone, message the radio: <code>REGISTER yourname</code>. It answers “Welcome, sysop”.</li>
-      </ol>
-      <p>To change radio settings later, connect with <a href="https://app.meshcore.nz">app.meshcore.nz</a> over USB. The board steps aside for the app, and comes back five minutes after you close it. The radio forgets the time when it loses power, and learns it again from your next message. To remove the board, install any firmware from the MeshCore flasher.</p>
-      <h3 id="dfu">If the XIAO doesn’t answer</h3>
-      <p>Put it into download mode yourself. It has two tiny buttons next to the USB port, marked B (boot) and R (reset). Hold B, tap R, let go of B, and run the command again. Holding B while you plug in the cable does the same. This mode is built into the chip, so a failed attempt can always be repeated.</p>
-      <h3 id="update">Update it without a cable</h3>
-      <p>This works like the updates of MeshCore’s own repeaters, and needs no internet at the board. You have to be close enough for Wi-Fi.</p>
-      <ol class="steps">
-        <li><b>Download the new version</b> to your phone or laptop: <a href="https://github.com/meshbbs/meshbbs-nano/releases/latest/download/nanobbs-repeater-xiao-s3.bin">board and repeater</a>, or <a href="https://github.com/meshbbs/meshbbs-nano/releases/latest/download/nanobbs-xiao-s3.bin">only the board</a>.</li>
-        <li><b>Send the board</b> <code>.UP</code>. It opens a Wi-Fi network of its own for ten minutes and answers with a new password, for you alone.</li>
-        <li><b>Join that network,</b> open <code>http://192.168.4.1</code> and choose the file. Leave “Firmware” selected: “Filesystem” would erase the messages.</li>
-      </ol>
-      <p>Messages and settings stay. If the new version can’t run, the radio goes back to the old one by itself after three minutes, so a bad update shouldn’t send you up the mast.</p>
-    </section>
     <section id="nrf">
       <h2>L1 Pro and nRF52840 repeaters</h2>
       <p>NanoBBS for the Wio Tracker L1 Pro, and MicroBBS for the XIAO nRF52840 and the SenseCAP Solar Node P1 Pro, are built. MicroBBS is being tested on a P1 Pro, and NanoBBS has only run in a simulation, so there is nothing to download yet. Installing them will be like any MeshCore update: press reset twice, and copy one file onto the drive that appears.</p>
       <p><a href="https://github.com/meshbbs/meshbbs-firmware">Follow them on GitHub</a>, or tell us there if you have one of these radios and want to help with testing.</p>
-    </section>
-    <section id="linux">
-      <h2>One small file for Linux</h2>
-      <p>The program from the radios also runs on Linux, as a single file of 24 KB, for <a href="/get/nanobbs-linux-arm64">64-bit ARM</a> and <a href="/get/nanobbs-linux-armv6">older Raspberry Pis</a>. It has rooms, mail and nothing else. For nearly everyone MiniBBS is the better choice.</p>
     </section>
   </article>
 </main>

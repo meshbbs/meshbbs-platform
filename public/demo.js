@@ -12,8 +12,8 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Links from before these had pages of their own
 const MOVED = {
-  install: "install", prepare: "install", radio: "install#xiao", dfu: "install#dfu", setup: "install#setup", pi: "install#pi", bluetooth: "install#bluetooth",
-  xiao: "install#xiao", update: "install#update", commands: "manual", join: "manual#join", plugins: "manual#plugins", chatbot: "manual#chatbot",
+  install: "install", prepare: "install", radio: "install#radios", dfu: "install#radios", setup: "install#setup", pi: "install#pi", bluetooth: "install#bluetooth",
+  xiao: "install#radios", update: "install", commands: "manual", join: "manual#join", plugins: "manual#plugins", chatbot: "manual#chatbot",
   radios: "install#radios", sizes: "numbers#sizes", micro: "repeater", nano: "handheld", mini: "pi",
 };
 const moved = MOVED[location.hash.slice(1)];

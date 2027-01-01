@@ -152,8 +152,8 @@
       <div class="have" role="group" aria-label="What do you want?">
         <button type="button" data-pick="radio" aria-pressed="false">Write on a board near me</button>
         <p>Or have my own board, on</p>
-        <button type="button" data-pick="usb" aria-pressed="true">A USB device</button>
-        <button type="button" data-pick="pi" aria-pressed="false">A Raspberry Pi</button>
+        <button type="button" data-pick="usb" aria-pressed="false">A USB device</button>
+        <button type="button" data-pick="pi" aria-pressed="true">A Raspberry Pi</button>
         <button type="button" data-pick="repeater" aria-pressed="false">A SenseCAP repeater</button>
         <button type="button" data-pick="handheld" aria-pressed="false">A Wio Tracker L1</button>
       </div>
@@ -170,19 +170,14 @@
           <p><a class="button" href="/manual">What you can send it</a></p>
           <p class="note">No board near you? Then yours could be the first.</p>
         </div>
-        <div class="answer" data-for="usb">
+        <div class="answer" data-for="usb" hidden>
           <h3>A board in your backpack</h3>
-          <p class="today now">Install it today</p>
+          <p class="today test">In testing</p>
           <p><b>You need:</b> A XIAO ESP32-S3 with Wio-SX1262, and a power bank</p>
-          <ol>
-            <li><b>Plug it into your computer</b> and install the board. It’s two commands to copy.</li>
-            <li><b>Give it a name and your region</b> in the MeshCore web app, and mark your own phone as a favourite there.</li>
-            <li><b>Say hello.</b> Send the board <code>REGISTER</code> and your name. It answers that you’re in charge.</li>
-          </ol>
-          <p><a class="button" href="/install#xiao">Set up a dongle</a></p>
-          <p class="note">An earlier version of MeshBBS. It has run in an emulator, and we’d like to hear about yours.</p>
+          <p><a class="button" href="/dongle">What it’s good for</a></p>
+          <p class="note">It runs on our own one. The download comes when it has proved itself.</p>
         </div>
-        <div class="answer" data-for="pi" hidden>
+        <div class="answer" data-for="pi">
           <h3>A board on a Raspberry Pi</h3>
           <p class="today now">Install it today</p>
           <p><b>You need:</b> Any Raspberry Pi, and a MeshCore radio on USB</p>
