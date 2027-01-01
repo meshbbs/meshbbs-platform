@@ -231,8 +231,9 @@ async function load(first) {
       pairs.set(key, (pairs.get(key) ?? 0) + n);
     }
     // One that boards hear too is the same repeater
+    const by = new Map(data.repeaters.map((r) => [r.id, r]));
     for (const s of (data.stations ??= [])) {
-      let r = data.repeaters.find((r) => r.id === s.id);
+      let r = by.get(s.id);
       if (!r) data.repeaters.push((r = { id: s.id, name: s.name, lat: s.lat, lon: s.lon, packets: 0, hour: s.hour, silent: false, alone: true }));
       if (r.lat === null) [r.lat, r.lon] = [s.lat, s.lon];
       r.page = s.page;
