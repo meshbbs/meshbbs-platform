@@ -47,13 +47,13 @@ export function points(hours, chart, width) {
   return all;
 }
 
-/// Three or four round numbers that the values fit between.
-export function ticks(low, high, zero) {
+/// Three or four round numbers that the values fit between. Of repeaters and people there are no halves.
+export function ticks(low, high, zero, whole) {
   if (zero) low = 0;
   if (high - low < 1e-9) [low, high] = zero ? [0, Math.max(high, 1)] : [low - 1, high + 1];
   const rough = (high - low) / 3;
-  const ten = 10 ** Math.floor(Math.log10(rough));
-  const wide = [1, 2, 2.5, 5, 10].map((n) => n * ten).find((n) => n >= rough);
+  const ten = 10 ** Math.max(Math.floor(Math.log10(rough)), whole ? 0 : -9);
+  const wide = [1, 2, 2.5, 5, 10].map((n) => n * ten).find((n) => n >= rough && (!whole || Number.isInteger(n)));
   const all = [];
   for (let n = Math.floor(low / wide + 1e-9); n * wide < high + wide * 0.999; n++) all.push(Number((n * wide).toFixed(6)));
   return all;
@@ -81,6 +81,7 @@ if (typeof document !== "undefined") {
   const make = (tag, text, more = {}) => Object.assign(document.createElement(tag), { textContent: text, ...more });
   const number = (v, digits) => v.toLocaleString("en", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const when = (at, width) => new Date(at * 1000).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", ...(width < 24 ? { hour: "2-digit", minute: "2-digit" } : {}) });
+  const span = (at, width) => when(at, width) + (width > 1 && width < 24 ? ` to ${new Date((at + width * 3600) * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "");
   const told = (p, c) => (p.low !== p.high ? `${number(p.low, c.digits)} to ${number(p.high, c.digits)}` : number(p.value, c.digits)) + (c.unit ? ` ${c.unit}` : "");
   const [W, H, L, R, T, B] = [440, 170, 46, 8, 8, 24];
 
@@ -88,7 +89,7 @@ if (typeof document !== "undefined") {
     const width = step(days);
     const all = points(hours, chart, width);
     if (!all.length) return null;
-    const scale = ticks(Math.min(...all.map((p) => p.low)), Math.max(...all.map((p) => p.high)), chart.zero);
+    const scale = ticks(Math.min(...all.map((p) => p.low)), Math.max(...all.map((p) => p.high)), chart.zero, Boolean(chart.most));
     const [low, high] = [scale[0], scale.at(-1)];
     const x = (at) => L + ((at - from) / (to - from)) * (W - L - R);
     const y = (v) => H - B - ((v - low) / (high - low)) * (H - T - B);
@@ -129,7 +130,7 @@ if (typeof document !== "undefined") {
       here.setAttribute("cx", middle(p));
       here.setAttribute("cy", y(p.value));
       picture.append(cross, here);
-      tip.replaceChildren(make("b", told(p, chart)), when(p.at, width));
+      tip.replaceChildren(make("b", told(p, chart)), span(p.at, width));
       tip.hidden = false;
       const left = (middle(p) / W) * picture.clientWidth;
       const right = left > picture.clientWidth / 2;
@@ -166,7 +167,7 @@ if (typeof document !== "undefined") {
     head.append(make("th", "Time"), ...columns.map(([c]) => make("th", c.title + (c.unit ? `, ${c.unit}` : ""))));
     const rows = [...new Set(columns.flatMap(([, m]) => [...m.keys()]))].sort((a, b) => b - a).map((at) => {
       const row = make("tr", "");
-      row.append(make("th", when(at, width)), ...columns.map(([c, m]) => make("td", m.has(at) ? told(m.get(at), { ...c, unit: "" }) : "")));
+      row.append(make("th", span(at, width)), ...columns.map(([c, m]) => make("td", m.has(at) ? told(m.get(at), { ...c, unit: "" }) : "")));
       return row;
     });
     $("#table table").replaceChildren(head, ...rows);

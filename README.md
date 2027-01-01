@@ -32,6 +32,22 @@ own announcements say it is.
 - A new board counts from its third report on. To hide one, set `hidden` to 1 in
   the `boards` table.
 
+## Repeaters, hour by hour
+
+A repeater with the firmware of MeshBBS writes down a few numbers for each hour,
+like its battery, the airtime and how many messages passed. It has no internet,
+so an admin's app fetches them over the radio and sends them here. Each repeater
+gets a page whose address nobody can guess.
+
+- [server/hours.js](server/hours.js) is for the app. To join, the repeater has to
+  sign a code, which it only does for its admins.
+- The app tells the repeater to delete hours only after they arrived here.
+- Numbers only: no names of people, no texts and no places.
+- An admin can take a page away at any time, with everything on it. Hours are
+  deleted after two years.
+
+`node tools/demo-hours.mjs http://127.0.0.1:8787` invents a repeater to try it.
+
 ## Hurtz
 
 A chatbot for boards: a radio operator who never came down from the tower. Each

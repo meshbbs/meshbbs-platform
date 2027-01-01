@@ -29,6 +29,13 @@ test("several hours together: people are never added up", () => {
   assert.deepEqual([2, 7, 30, 366].map(step), [1, 1, 6, 24]);
 });
 
+test("no half repeaters", () => {
+  for (const high of [0, 1, 2, 3, 7, 8, 30, 199]) {
+    const all = ticks(0, high, true, true);
+    assert.ok(all.every(Number.isInteger) && all.length <= 6 && all.at(-1) >= high, `${high}: ${all}`);
+  }
+});
+
 test("round numbers at the side, and everything fits between them", () => {
   for (const [low, high, zero] of [[3.9, 4.12], [-3, 12], [0, 0, true], [0, 0.4, true], [0, 1234, true], [-106, -106], [4.05, 4.05], [0, 100, true]]) {
     const all = ticks(low, high, zero);
