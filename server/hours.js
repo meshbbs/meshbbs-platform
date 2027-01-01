@@ -77,6 +77,8 @@ async function station(db, token) {
 export async function add(db, token, body, now) {
   const id = await station(db, token);
   if (!id) return isHex(body.page, 10) && !(await one(db, db.prepare("SELECT id FROM stations WHERE id = ?1").bind(body.page))) ? false : undefined;
+  // An app that mixes up two repeaters must not delete anything from one of them
+  if (body.page !== undefined && body.page !== id) return null;
   const { size, records } = body;
   if (!Number.isInteger(size) || size < SIZE || size > LARGEST_SIZE || typeof records !== "string") return null;
   let all;

@@ -1,6 +1,6 @@
 // What repeaters counted: with a real database, real signatures and the samples of the firmware.
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync, sign } from "node:crypto";
+import { generateKeyPairSync, sign } from "node:crypto";
 import { test } from "node:test";
 import worker from "../server/worker.js";
 import * as hours from "../server/hours.js";
@@ -176,18 +176,22 @@ test("an hour shows when it's over, and the page says until when", async () => {
 test("a page that is gone, and an app that isn't known any more", async () => {
   const s = site();
   const a = await joined(s);
-  const more = [];
-  // All within one second, and each one that just joined can send
-  for (let i = 0; i < 25; i++) {
-    more.push(await joined(s, a.r));
-    assert.equal((await send(s, more.at(-1).token, [record(HOUR - 1)])).status, 200);
-  }
+  // 20 others who joined later than anybody can, so only the newest one is there because it's the newest
+  for (let i = 0; i < 20; i++) s.env.DB.raw.prepare("INSERT INTO keepers (token, station, created) VALUES (?, ?, ?)").run("x" + i, a.page, NOW + 1000);
+  const b = await joined(s, a.r);
   assert.equal(s.env.DB.raw.prepare("SELECT COUNT(*) AS n FROM keepers").get().n, 20);
   const body = { page: a.page, size: 38, records: record(HOUR - 1).toString("base64") };
-  const old = [a, ...more].find((m) => s.env.DB.raw.prepare("SELECT COUNT(*) AS n FROM keepers WHERE token = ?").get(createHash("sha256").update(m.token).digest("hex")).n === 0);
-  assert.equal((await s.call("add", body, old.token)).status, 401);
-  await s.call("leave", { all: true }, more.at(-1).token);
-  assert.equal((await s.call("add", body, old.token)).status, 410);
+  assert.equal((await s.call("add", body, b.token)).records, 1);
+  assert.equal((await s.call("add", body, a.token)).status, 401);
+  await s.call("leave", { all: true }, b.token);
+  assert.equal((await s.call("add", body, a.token)).status, 410);
+});
+
+test("hours of one repeater don't end up with another one", async () => {
+  const s = site();
+  const [a, b] = [await joined(s), await joined(s)];
+  assert.equal((await s.call("add", { page: b.page, size: 38, records: record(HOUR - 1).toString("base64") }, a.token)).status, 400);
+  assert.deepEqual([(await s.call(a.page)).hours, (await s.call(b.page)).hours], [[], []]);
 });
 
 test("a month of the largest records", async () => {

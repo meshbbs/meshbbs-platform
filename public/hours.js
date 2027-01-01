@@ -21,7 +21,15 @@ export const step = (days) => (days <= 7 ? 1 : days <= 31 ? 6 : 24);
 /// So many seconds the clocks here are ahead of UTC at that time.
 const ahead = (at) => -60 * new Date(at * 1000).getTimezoneOffset();
 
-/// [{at, low, high, value}], with at in seconds. Nothing for a time without any hours. A day is one
+/// When the clocks here show this time. If they skip it, when they do, and if they show it twice, the first time.
+function boundary(here, zone) {
+  const a = here - zone(here - zone(here));
+  const b = here - zone(a);
+  if (a !== b) return Math.max(a, b);
+  return a - 3600 + zone(a - 3600) === here ? a - 3600 : a;
+}
+
+/// [{at, until, low, high, value}], with at in seconds. Nothing for a time without any hours. A day is one
 /// of those who look at it, and not of Greenwich.
 export function points(hours, chart, width, zone = ahead) {
   // An hour is an hour everywhere
@@ -34,9 +42,7 @@ export function points(hours, chart, width, zone = ahead) {
   }
   const all = [];
   for (const [here, some] of [...groups].sort((a, b) => a[0] - b[0])) {
-    // On the day when the clocks change, the middle of it tells better which zone it began in
-    const local = (there) => there - zone(there - zone(some[0].hour));
-    const at = local(here);
+    const at = boundary(here, zone);
     const minutes = some.reduce((n, h) => n + h.minutes, 0);
     let low, high, value;
     if (chart.range) {
@@ -52,7 +58,7 @@ export function points(hours, chart, width, zone = ahead) {
       const sum = some.filter((h) => h.minutes).reduce((n, h) => n + (chart.share ?? chart.count)(h), 0);
       value = chart.share ? Math.min(100, (100 * sum) / (minutes * 60)) : (sum * 60) / minutes;
     }
-    all.push({ at, until: local(here + width * 3600), low: low ?? value, high: high ?? value, value });
+    all.push({ at, until: boundary(here + width * 3600, zone), low: low ?? value, high: high ?? value, value });
   }
   return all;
 }

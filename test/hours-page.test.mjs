@@ -82,7 +82,9 @@ test("a part of a day ends when the next one begins", () => {
   for (const [day, change, before, after, hours] of [
     [Date.UTC(2026, 2, 28, 23), Date.UTC(2026, 2, 29, 1), 1, 2, [5, 6, 6, 6]],
     [Date.UTC(2026, 9, 24, 22), Date.UTC(2026, 9, 25, 1), 2, 1, [7, 6, 6, 6]],
-    [Date.UTC(2026, 8, 6, 4), Date.UTC(2026, 8, 6, 4), -4, -3, [5, 6, 6, 6]],
+    [Date.UTC(2026, 8, 5, 22), Date.UTC(2026, 8, 6, 4), -4, -3, [6, 5, 6, 6]],
+    // Havana has midnight twice
+    [Date.UTC(2026, 9, 31, 22), Date.UTC(2026, 10, 1, 5), -4, -5, [6, 7, 6, 6]],
   ]) {
     const zone = (at) => 3600 * (at * 1000 < change ? before : after);
     const all = points(Array.from({ length: hours.reduce((a, b) => a + b) }, (_, n) => hour(day / 3600_000 + n)), chart("clients"), 6, zone);
