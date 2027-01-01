@@ -233,17 +233,17 @@ test("unlisted until an admin makes it public, and then it's on the map", async 
     await set({ listed: true, ...nowhere });
     assert.deepEqual((await shown()).map((x) => [x.lat, x.lon]), [[null, null]]);
   }
+  // A repeater with a new name, and an app that says none, or nothing that is one
+  for (const name of ["Wieża\n", undefined, "", 5, " "]) {
+    await set({ ...here, name });
+    assert.equal((await shown())[0].name, "Wieża");
+  }
   // Off the map, its place is gone, and the page stays
-  await set(here);
   assert.deepEqual(await set({ ...here, listed: false }, b.token), { status: 200, listed: false });
   assert.deepEqual(await shown(), []);
   assert.deepEqual({ ...s.env.DB.raw.prepare("SELECT listed, lat, lon FROM stations").get() }, { listed: 0, lat: null, lon: null });
   assert.equal((await s.call(a.page)).hours.length, 2);
-  // What the site's owner hides stays hidden, whatever its admin does
-  s.env.DB.raw.exec("UPDATE stations SET hidden = 1");
-  assert.equal((await set(here)).listed, true);
-  assert.deepEqual(await shown(), []);
-  s.env.DB.raw.exec("UPDATE stations SET hidden = 0");
+  await set(here);
   assert.equal((await shown()).length, 1);
   await s.call("leave", { all: true }, token);
   assert.deepEqual(await shown(), []);
@@ -265,26 +265,42 @@ test("only its admins put a repeater on the map, and only where there are places
   assert.deepEqual((await view(s.env.DB, NOW)).stations, []);
 });
 
+test("what the site's owner doesn't want stays off the map, also after joining again", async () => {
+  const s = site();
+  const a = await joined(s);
+  s.env.DB.raw.exec("INSERT INTO unwanted SELECT key FROM stations");
+  await s.call("leave", { all: true }, a.token);
+  const b = await joined(s, a.r);
+  await send(s, b.token, [record(HOUR - 1)]);
+  assert.equal((await s.call("listing", { listed: true }, b.token)).listed, true);
+  assert.deepEqual((await view(s.env.DB, NOW)).stations, []);
+  assert.equal((await s.call(b.page)).hours.length, 1);
+});
+
 test("on the map as long as something comes", async () => {
   const s = site();
   const { token } = await joined(s);
   await s.call("listing", { listed: true }, token);
   const shown = async (later) => (await view(s.env.DB, NOW + later * 86400)).stations.length;
   assert.equal(await shown(0), 0);
+  // Like its page, which shows an hour when it's over, and 30 days when it opens
+  await send(s, token, [record(HOUR)]);
+  assert.equal(await shown(0), 0);
   await send(s, token, [record(HOUR - 1)]);
-  assert.deepEqual([await shown(0), await shown(30), await shown(32)], [1, 1, 0]);
+  assert.deepEqual([await shown(0), await shown(29), await shown(30.1)], [1, 1, 0]);
 });
 
 test("as many as the map can take, and the front door knows the way", async () => {
   const s = site();
-  const add = s.env.DB.raw.prepare("INSERT INTO stations (id, key, name, created, listed) VALUES (?, ?, 'x', 0, 1)");
+  const add = s.env.DB.raw.prepare("INSERT INTO stations (id, key, name, created, listed) VALUES (?, ?, ?, ?, 1)");
   const one = s.env.DB.raw.prepare("INSERT INTO station_hours (station, hour, minutes, record) VALUES (?, ?, 60, '')");
   for (let i = 0; i < 2001; i++) {
     const id = i.toString(16).padStart(20, "0");
-    add.run(id, id.padStart(64, "0"));
+    add.run(id, id.padStart(64, "0"), i === 2000 ? "A new one" : "x", i);
     one.run(id, HOUR - 1);
   }
-  assert.equal((await view(s.env.DB, NOW)).stations.length, 2000);
+  const all = (await view(s.env.DB, NOW)).stations;
+  assert.deepEqual([all.length, all.some((x) => x.name === "A new one")], [2000, false]);
   const r = await worker.fetch(new Request("https://meshbbs.org/api/map"), { ...s.env, ALERTS_FROM: "" });
   assert.equal((await r.json()).stations.length, 2000);
   assert.equal((await worker.fetch(new Request("https://meshbbs.org/api/hours/listing"), s.env)).status, 404);

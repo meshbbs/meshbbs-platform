@@ -6,6 +6,8 @@ const make = (tag, props = {}, ...children) => {
   e.append(...children);
   return e;
 };
+/// Names come from strangers, and Leaflet takes a string for HTML.
+const label = (text) => make("span", { textContent: text });
 const plain = (n) => Math.round(n).toLocaleString("en-US");
 const some = (n, one, more) => `${plain(n)} ${n === 1 ? one : more}`;
 const ago = (hours) => (hours <= 1 ? "in the last hour" : hours < 48 ? `${hours} hours ago` : `${Math.round(hours / 24)} days ago`);
@@ -39,7 +41,7 @@ function draw(fit) {
     const mine = !chosen || ends.some((r) => r.id === chosen);
     const share = Math.sqrt(Math.min(1, n / top));
     L.polyline(ends.map(place), { color: INK, weight: 1.5 + 7 * share, opacity: mine ? 0.35 + 0.45 * share : 0.08, lineCap: "round" })
-      .bindTooltip(`${ends[0].name} and ${ends[1].name}: ${plain(n)} packets`, { sticky: true })
+      .bindTooltip(label(`${ends[0].name} and ${ends[1].name}: ${plain(n)} packets`), { sticky: true })
       .addTo(links);
   }
   const most = Math.max(1, ...data.repeaters.map((r) => r.packets));
@@ -54,7 +56,7 @@ function draw(fit) {
       fillOpacity: 1,
       opacity: 1,
     })
-      .bindTooltip(r.silent ? `${r.name}: last heard ${ago(data.hour - r.hour)}` : r.alone ? `${r.name}: has a page of its own` : `${r.name}: ${plain(r.packets)} packets`)
+      .bindTooltip(label(r.silent ? `${r.name}: last heard ${ago(data.hour - r.hour)}` : r.alone ? `${r.name}: has a page of its own` : `${r.name}: ${plain(r.packets)} packets`))
       .on("click", () => choose(r.id))
       .addTo(dots);
   }
@@ -105,7 +107,7 @@ function lists() {
   const most = active[0]?.packets ?? 1;
   fill("#silent", silent.slice(0, 20).map((r) => row(r.name, ago(data.hour - r.hour), null, () => choose(r.id), true)));
   fill("#busy", active.slice(0, 10).map((r) => row(r.name, plain(r.packets), r.packets / most, () => choose(r.id))));
-  fill("#stations", stations.map((s) => row(s.name, ago(data.hour - s.hour), null, () => choose(s.id))));
+  fill("#stations", [...stations].sort((a, b) => b.hour - a.hour || (a.name < b.name ? -1 : 1)).slice(0, 20).map((s) => row(s.name, ago(data.hour - s.hour), null, () => choose(s.id))));
   const top = data.links[0]?.[2] ?? 1;
   fill("#links", data.links.slice(0, 10).map(([a, b, n]) => row(`${by.get(a).name} and ${by.get(b).name}`, plain(n), n / top, () => choose(a, b))));
   $("#areas").hidden = areas.length === 0;
@@ -130,6 +132,15 @@ function lists() {
   );
 }
 
+function leave() {
+  history.replaceState(null, "", location.pathname);
+  choose(null);
+}
+
+/// Its admin can take the page off the map while somebody looks.
+const own = (r) =>
+  make("p", { className: "own", hidden: !r.page }, ...(r.page ? [make("a", { href: `/hours?r=${r.page}`, textContent: "See it hour by hour" }), `. Newest numbers: ${ago(data.hour - r.until)}.`] : []));
+
 function choose(first, second) {
   chosen = first;
   const r = data.repeaters.find((x) => x.id === first);
@@ -143,15 +154,12 @@ function choose(first, second) {
     if (b === r.id) near.set(a, (near.get(a) ?? 0) + n);
   }
   const close = make("button", { type: "button", className: "quiet", textContent: "Close" });
-  close.addEventListener("click", () => {
-    history.replaceState(null, "", location.pathname);
-    choose(null);
-  });
+  close.addEventListener("click", leave);
   const parts = [
     make("h2", { textContent: r.name }),
     r.alone ? make("p", { textContent: `No board that hears it reports to this map, so these are the numbers that it counted itself. Its ID starts with ${id(r)}.` }) : make("p", { textContent: `${r.silent ? "Silent for much longer than usual. " : ""}Last heard ${ago(data.hour - r.hour)}. ${plain(r.packets)} packets went through it in the last 24 hours. Its ID starts with ${id(r)}.` }),
   ];
-  if (r.page) parts.push(make("p", {}, make("a", { href: `/hours?r=${r.page}`, textContent: "See it hour by hour" }), `. Newest numbers: ${ago(data.hour - r.until)}.`));
+  parts.push(own(r));
   if (near.size) {
     const list = [...near].sort((a, b) => b[1] - a[1]).slice(0, 6);
     parts.push(make("ol", {}, ...list.map(([k, n]) => row(by.get(k).name, plain(n), n / list[0][1], () => choose(k)))));
@@ -202,6 +210,7 @@ async function load(first) {
     for (const s of (data.stations ??= [])) {
       let r = data.repeaters.find((r) => r.id === s.id);
       if (!r) data.repeaters.push((r = { id: s.id, name: s.name, lat: s.lat, lon: s.lon, packets: 0, hour: s.hour, silent: false, alone: true }));
+      if (r.lat === null) [r.lat, r.lon] = [s.lat, s.lon];
       r.page = s.page;
       r.until = s.hour;
     }
@@ -212,6 +221,10 @@ async function load(first) {
   }
   lists();
   draw(first);
+  // Not all of it again, because somebody may be writing their address there
+  const open = data.repeaters.find((r) => r.id === chosen);
+  if (open) $("#one .own").replaceWith(own(open));
+  else if (chosen) leave();
   const wanted = location.hash.slice(1);
   if (first && data.repeaters.some((r) => r.id === wanted)) choose(wanted);
 }

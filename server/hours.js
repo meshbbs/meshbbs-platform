@@ -4,7 +4,7 @@
 //   POST /api/hours/code   {key}                          -> {code}         to be signed by the repeater
 //   POST /api/hours/join   {key, name, code, signature}   -> {page, token, listed}
 //   POST /api/hours/add    {page, size, records}, with the token -> {hours, records}  the app deletes only after this
-//   POST /api/hours/listing {page, listed, lat, lon}, with the token -> {listed}  on the map, or only for who has the address
+//   POST /api/hours/listing {page, listed, name, lat, lon}, with the token -> {listed}  on the map, or only for who has the address
 //   POST /api/hours/leave  {all}, with the token          -> {}
 //   GET  /api/hours/<page>?days=30                        -> {name, listed, until, hours}
 //
@@ -126,15 +126,20 @@ export async function listing(db, token, body) {
   // A repeater without a place says 0, 0. Off the map, its place is nobody's business
   const placed = listed && lat !== null && (lat !== 0 || lon !== 0);
   const short = (n) => (placed ? Math.round(n * 1e5) / 1e5 : null);
-  const done = await one(db, db.prepare("UPDATE stations SET listed = ?2, lat = ?3, lon = ?4 WHERE id = ?1 RETURNING listed").bind(id, listed ? 1 : 0, short(lat), short(lon)));
+  // Repeaters get new names too. Without one, the old one stays
+  const done = await one(
+    db,
+    db.prepare("UPDATE stations SET listed = ?2, lat = ?3, lon = ?4, name = COALESCE(NULLIF(?5, ''), name) WHERE id = ?1 RETURNING listed").bind(id, listed ? 1 : 0, short(lat), short(lon), plain(body.name)),
+  );
   return done ? { listed: done.listed === 1 } : false;
 }
 
-/// For the map: those that are listed and sent something in the last month.
-export const LISTED = `SELECT * FROM
-  (SELECT s.id AS page, substr(s.key, 1, 16) AS id, s.name, s.lat, s.lon, ${EPOCH} + (SELECT MAX(h.hour) FROM station_hours h WHERE h.station = s.id) AS hour
-   FROM stations s WHERE s.listed = 1 AND s.hidden = 0)
-  WHERE hour >= ?1 - 31 * 24 ORDER BY name, page LIMIT 2000`;
+/// For the map: those that are listed and whose page shows something when it opens, which is a whole
+/// hour of the last 30 days. The oldest first, so that inventing repeaters pushes nobody out.
+export const LISTED = `SELECT page, id, name, lat, lon, hour FROM
+  (SELECT s.id AS page, substr(s.key, 1, 16) AS id, s.name, s.lat, s.lon, s.created, ${EPOCH} + (SELECT MAX(h.hour) FROM station_hours h WHERE h.station = s.id AND h.hour < ?1 - ${EPOCH}) AS hour
+   FROM stations s WHERE s.listed = 1 AND s.key NOT IN (SELECT key FROM unwanted))
+  WHERE hour >= ?1 - 30 * 24 ORDER BY created, page LIMIT 2000`;
 
 /// Every hour, also for repeaters that nobody collects from any more.
 export async function forget(db, now) {

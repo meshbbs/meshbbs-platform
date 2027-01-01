@@ -46,8 +46,8 @@ gets a page whose address nobody can guess.
 - **Unlisted or public.** A new page is unlisted: only whoever has its address
   can see it. Its admin can make it public, and then the repeater is on the map
   with its name, its page and the place that it announces. Switching back deletes
-  the place here, and the address stays the same. To hide one, set `hidden` to 1
-  in the `stations` table.
+  the place here, and the address stays the same. To keep one off the map, put
+  its key into the `unwanted` table.
 - An admin can take a page away at any time, with everything on it. Hours are
   deleted after two years.
 

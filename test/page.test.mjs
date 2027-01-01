@@ -84,3 +84,11 @@ test("MeshCore waits as long as we say", () => {
   assert.equal(drawn.length, 9);
   drawn.forEach((d, i) => assert.ok(Math.abs(Number(d.split(":")[0]) * 60 + Number(d.split(":")[1]) - at[i]) < 1, `${d} is ${at[i]}`));
 });
+
+test("no stranger's name on the map is read as HTML", () => {
+  // Leaflet does that with every string
+  const map = read("map.js");
+  const tips = [...map.matchAll(/\.bind(?:Tooltip|Popup)\((.{6})/g)].map((m) => m[1]);
+  assert.deepEqual(tips, ["label(", "label("]);
+  assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(map + read("hours.js") + read("alerts.js")));
+});
