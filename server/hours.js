@@ -3,7 +3,7 @@
 //
 //   POST /api/hours/code   {key}                          -> {code}         to be signed by the repeater
 //   POST /api/hours/join   {key, name, code, signature}   -> {page, token}
-//   POST /api/hours/add    {size, records}, with the token -> {hours}        the app deletes only after this
+//   POST /api/hours/add    {size, records}, with the token -> {hours, records}  the app deletes only after this
 //   POST /api/hours/leave  {all}, with the token          -> {}
 //   GET  /api/hours/<page>?days=30                        -> {name, hours}
 //
@@ -105,7 +105,8 @@ export async function add(db, token, body, now) {
     );
   }
   if (todo.length) await db.batch(todo);
-  return { hours: todo.length };
+  // The app compares this with what it has sent, before the repeater may delete anything
+  return { hours: todo.length, records: all.length / size };
 }
 
 /// Every hour, also for repeaters that nobody collects from any more.

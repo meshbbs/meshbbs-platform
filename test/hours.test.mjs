@@ -53,7 +53,7 @@ test("an admin joins, sends hours, and anybody with the address sees them", asyn
   const s = site();
   const { page, token } = await joined(s);
   assert.match(page, /^[0-9a-f]{20}$/);
-  assert.deepEqual(await send(s, token, [record(HOUR - 2), record(HOUR - 1, { battery: [0, 0], chip: [-128, -128], noise: 0 })]), { status: 200, hours: 2 });
+  assert.deepEqual(await send(s, token, [record(HOUR - 2), record(HOUR - 1, { battery: [0, 0], chip: [-128, -128], noise: 0 })]), { status: 200, hours: 2, records: 2 });
   const { name, hours } = await s.call(page);
   assert.equal(name, "Mill Hill");
   assert.deepEqual(hours[0], {
@@ -125,7 +125,8 @@ test("what isn't from a repeater, and a clock that was ahead", async () => {
   const { page, token } = await joined(s);
   for (const body of [{}, { size: 38, records: "" }, { size: 38, records: "%%" }, { size: 37, records: record(HOUR).toString("base64") }, { size: 38, records: record(HOUR).subarray(1).toString("base64") }, { size: 38, records: record(HOUR - 1, { minutes: 61 }).toString("base64") }, { size: 38, records: 7 }]) assert.equal((await s.call("add", body, token)).status, 400, JSON.stringify(body));
   for (const t of [undefined, "x", "00".repeat(32)]) assert.equal((await send(s, t, [record(HOUR - 1)])).status, 401);
-  assert.equal((await send(s, token, [record(HOUR + 2), record(HOUR - 1)])).hours, 1);
+  const some = await send(s, token, [record(HOUR + 2), record(HOUR - 1)]);
+  assert.deepEqual([some.hours, some.records], [1, 2]);
   assert.equal((await s.call(page)).hours.length, 1);
   // A later version with more in it
   assert.equal((await send(s, token, [record(HOUR - 3, { size: 44 }), record(HOUR - 2, { size: 44 })], 44)).hours, 2);
