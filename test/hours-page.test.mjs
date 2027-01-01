@@ -1,9 +1,10 @@
 // What the page draws from the hours.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CHARTS, parts, points, step, ticks } from "../public/hours.js";
+import { CHARTS, digits, parts, points as grouped, step, ticks } from "../public/hours.js";
 
 const hour = (n, more = {}) => ({ hour: n * 3600, minutes: 60, restarts: 0, battery: [4000, 4100], chip: [-3, 12], noise: -105, air: [36, 720], received: [300, 7], sent: [200, 10], errors: 0, duplicates: 0, neighbours: 4, repeaters: 11, clients: 23, adverts: 5, channel: 6, private: 2, posts: 0, ...more });
+const points = (hours, chart, width, zone = () => 0) => grouped(hours, chart, width, zone);
 const chart = (id) => CHARTS.find((c) => c.id === id);
 
 test("one point for each hour, and what isn't known isn't there", () => {
@@ -43,4 +44,20 @@ test("round numbers at the side, and everything fits between them", () => {
     assert.ok(all[0] <= low && all.at(-1) >= high, `${low} ${high}: ${all}`);
     if (zero) assert.equal(all[0], 0);
   }
+});
+
+test("a day is a day where somebody looks at it", () => {
+  // July 14, 09:00 in Los Angeles is 16:00 in Greenwich, and its day began at 07:00 there
+  const summer = Date.UTC(2026, 6, 14, 16) / 3600_000;
+  assert.deepEqual(points([hour(summer)], chart("clients"), 24, () => -7 * 3600).map((p) => p.at), [Date.UTC(2026, 6, 14, 7) / 1000]);
+  // Warsaw in October: the night with an hour more is one day, without a gap to the next
+  const change = Date.UTC(2026, 9, 25, 1) / 1000;
+  const warsaw = (at) => (at < change ? 7200 : 3600);
+  const all = points(Array.from({ length: 72 }, (_, n) => hour(Date.UTC(2026, 9, 23, 22) / 3600_000 + n)), chart("clients"), 24, warsaw);
+  assert.deepEqual(all.map((p) => new Date(p.at * 1000).toISOString().slice(0, 13)), ["2026-10-23T22", "2026-10-24T22", "2026-10-25T23"]);
+  assert.equal(parts(all, 24).length, 1);
+});
+
+test("numbers at the side that can be told apart", () => {
+  for (const [all, n] of [[[4, 4.002, 4.004], 3], [[0, 0.25, 0.5], 2], [[0, 5, 10], 0], [[3.4, 3.6], 1]]) assert.equal(digits(all), n);
 });

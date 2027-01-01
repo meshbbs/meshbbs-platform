@@ -18,16 +18,22 @@ export const CHARTS = [
 /// As many hours in one point as keeps them apart on the screen.
 export const step = (days) => (days <= 7 ? 1 : days <= 31 ? 6 : 24);
 
-/// [{at, low, high, value}], with at in seconds. Nothing for a time without any hours.
-export function points(hours, chart, width) {
+/// So many seconds the clocks here are ahead of UTC at that time.
+const ahead = (at) => -60 * new Date(at * 1000).getTimezoneOffset();
+
+/// [{at, low, high, value}], with at in seconds. Nothing for a time without any hours. A day is one
+/// of those who look at it, and not of Greenwich.
+export function points(hours, chart, width, zone = ahead) {
   const groups = new Map();
   for (const h of hours) {
-    const at = Math.floor(h.hour / 3600 / width) * width * 3600;
-    if (!groups.has(at)) groups.set(at, []);
-    groups.get(at).push(h);
+    const here = Math.floor((h.hour + zone(h.hour)) / 3600 / width) * width * 3600;
+    if (!groups.has(here)) groups.set(here, []);
+    groups.get(here).push(h);
   }
   const all = [];
-  for (const [at, some] of [...groups].sort((a, b) => a[0] - b[0])) {
+  for (const [here, some] of [...groups].sort((a, b) => a[0] - b[0])) {
+    // On the day when the clocks change, the middle of it tells better which zone it began in
+    const at = here - zone(here - zone(some[0].hour));
     const minutes = some.reduce((n, h) => n + h.minutes, 0);
     let low, high, value;
     if (chart.range) {
@@ -59,12 +65,16 @@ export function ticks(low, high, zero, whole) {
   return all;
 }
 
+/// As many digits as it takes to tell them apart.
+export const digits = (ticks) => [0, 1, 2, 3, 4].find((n) => ticks.every((t) => Math.abs(t - Number(t.toFixed(n))) < 1e-9)) ?? 4;
+
 /// Parts without a gap in between.
 export function parts(all, width) {
   const lines = [];
   for (const p of all) {
     const last = lines.at(-1)?.at(-1);
-    if (last && p.at - last.at <= width * 3600) lines.at(-1).push(p);
+    // A day can have 25 hours
+    if (last && p.at - last.at <= (width > 1 ? width + 1 : 1) * 3600) lines.at(-1).push(p);
     else lines.push([p]);
   }
   return lines;
@@ -100,7 +110,7 @@ if (typeof document !== "undefined") {
     for (const v of scale) {
       picture.append(svg("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
       const t = svg("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" });
-      t.textContent = number(v, scale.every((n) => Number.isInteger(n)) ? 0 : scale[1] - scale[0] < 0.1 ? 2 : 1);
+      t.textContent = number(v, digits(scale));
       picture.append(t);
     }
     // Midnights, as many as fit
@@ -173,25 +183,34 @@ if (typeof document !== "undefined") {
     $("#table table").replaceChildren(head, ...rows);
   }
 
+  const clear = (text) => {
+    for (const q of ["#charts", "#now"]) $(q).replaceChildren();
+    $("#table").hidden = true;
+    $("#said").textContent = text;
+  };
+
+  // Only the newest wish counts, and a year takes longer to come than two days
+  let wish = 0;
+
   async function show(days) {
+    const mine = ++wish;
     for (const b of document.querySelectorAll("#spans button")) b.setAttribute("aria-pressed", String(b.dataset.days === String(days)));
     let found;
     try {
       const r = await fetch(`/api/hours/${encodeURIComponent(page)}?days=${days}`);
-      if (r.status === 404) return ($("#said").textContent = "There is no repeater at this address. Perhaps its admin has taken it away.");
+      if (mine !== wish) return;
+      if (r.status === 404) return clear("There is no repeater at this address. Perhaps its admin has taken it away.");
+      if (!r.ok) throw new Error(r.status);
       found = await r.json();
+      if (mine !== wish) return;
     } catch {
-      return ($("#said").textContent = "The site can’t be reached. Check your connection and try again.");
+      return mine === wish && clear("The site can’t be reached. Check your connection and try again.");
     }
     $("#name").textContent = found.name;
     document.title = `${found.name}: MeshBBS`;
     $("#spans").hidden = false;
     const { hours } = found;
-    if (!hours.length) {
-      for (const q of ["#charts", "#now"]) $(q).replaceChildren();
-      $("#table").hidden = true;
-      return ($("#said").textContent = "Nothing from this time.");
-    }
+    if (!hours.length) return clear("Nothing from this time.");
     const last = hours.at(-1);
     $("#said").textContent = `Up to ${when(last.hour + 3600, 1)}.`;
     const running = hours.reduce((n, h) => n + h.minutes, 0) / 60;

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { test } from "node:test";
 import worker from "../server/worker.js";
-import { EPOCH, read } from "../server/hours.js";
+import * as hours from "../server/hours.js";
+const { EPOCH, read } = hours;
 import { database } from "./database.mjs";
 
 const NOW = Math.floor(Date.now() / 1000);
@@ -139,6 +140,18 @@ test("30 days at once, and only as many as somebody wants to see", async () => {
   assert.equal((await send(s, token, all)).hours, 720);
   assert.equal((await s.call(page)).hours.length, 719);
   assert.equal((await s.call(page + "?days=2")).hours.length, 47);
+});
+
+test("after two years nothing is left, also if nobody sends any more", async () => {
+  const s = site();
+  const { page, token } = await joined(s);
+  await send(s, token, [record(HOUR - 1)]);
+  await hours.forget(s.env.DB, NOW + 731 * 86400);
+  assert.equal((await s.call(page)).hours.length, 1);
+  await s.call("code", { key: "ab".repeat(32) });
+  await hours.forget(s.env.DB, NOW + 733 * 86400);
+  assert.equal((await s.call(page)).hours.length, 0);
+  assert.equal(s.env.DB.raw.prepare("SELECT COUNT(*) AS n FROM proofs").get().n, 0);
 });
 
 test("a name without tricks", async () => {

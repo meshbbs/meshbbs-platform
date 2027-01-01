@@ -118,6 +118,7 @@ export default {
   async scheduled(event, env) {
     const now = Math.floor(event.scheduledTime / 1000);
     await forget(env.DB, now);
+    await hours.forget(env.DB, now);
     if (env.ALERTS_FROM && env.SITE) await check(env, env.SITE, now);
   },
 };

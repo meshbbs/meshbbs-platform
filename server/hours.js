@@ -104,8 +104,16 @@ export async function add(db, token, body, now) {
         .bind(id, hour, minutes, btoa(String.fromCharCode(...record))),
     );
   }
-  if (todo.length) await db.batch([...todo, db.prepare("DELETE FROM station_hours WHERE station = ?1 AND hour < ?2").bind(id, last - KEEP_HOURS)]);
+  if (todo.length) await db.batch(todo);
   return { hours: todo.length };
+}
+
+/// Every hour, also for repeaters that nobody collects from any more.
+export async function forget(db, now) {
+  await db.batch([
+    db.prepare("DELETE FROM station_hours WHERE hour < ?1").bind(Math.floor(now / 3600) - EPOCH - KEEP_HOURS),
+    db.prepare("DELETE FROM proofs WHERE until < ?1").bind(now),
+  ]);
 }
 
 /// This app doesn't send any more, or the repeater goes with everything.

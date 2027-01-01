@@ -30,3 +30,4 @@ CREATE TABLE station_hours (
   record TEXT NOT NULL,
   PRIMARY KEY (station, hour)
 ) WITHOUT ROWID;
+CREATE INDEX station_hours_hour ON station_hours (hour);
