@@ -1,6 +1,6 @@
 // What repeaters counted: with a real database, real signatures and the samples of the firmware.
 import assert from "node:assert/strict";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { test } from "node:test";
 import worker from "../server/worker.js";
 import * as hours from "../server/hours.js";
@@ -162,6 +162,32 @@ test("a page's address isn't in the log", async (t) => {
   s.env.DB.batch = async () => { throw new Error("no database"); };
   assert.equal((await s.call(page)).status, 503);
   assert.ok(!JSON.stringify(log.mock.calls.map((c) => c.arguments)).includes(page));
+});
+
+test("an hour shows when it's over, and the page says until when", async () => {
+  const s = site();
+  const { page, token } = await joined(s);
+  await send(s, token, [record(HOUR - 1), record(HOUR)]);
+  const shown = await s.call(page);
+  assert.equal(shown.until, (HOUR + EPOCH) * 3600);
+  assert.deepEqual(shown.hours.map((h) => h.hour), [(HOUR - 1 + EPOCH) * 3600]);
+});
+
+test("a page that is gone, and an app that isn't known any more", async () => {
+  const s = site();
+  const a = await joined(s);
+  const more = [];
+  // All within one second, and each one that just joined can send
+  for (let i = 0; i < 25; i++) {
+    more.push(await joined(s, a.r));
+    assert.equal((await send(s, more.at(-1).token, [record(HOUR - 1)])).status, 200);
+  }
+  assert.equal(s.env.DB.raw.prepare("SELECT COUNT(*) AS n FROM keepers").get().n, 20);
+  const body = { page: a.page, size: 38, records: record(HOUR - 1).toString("base64") };
+  const old = [a, ...more].find((m) => s.env.DB.raw.prepare("SELECT COUNT(*) AS n FROM keepers WHERE token = ?").get(createHash("sha256").update(m.token).digest("hex")).n === 0);
+  assert.equal((await s.call("add", body, old.token)).status, 401);
+  await s.call("leave", { all: true }, more.at(-1).token);
+  assert.equal((await s.call("add", body, old.token)).status, 410);
 });
 
 test("a month of the largest records", async () => {

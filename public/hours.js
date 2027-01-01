@@ -35,7 +35,8 @@ export function points(hours, chart, width, zone = ahead) {
   const all = [];
   for (const [here, some] of [...groups].sort((a, b) => a[0] - b[0])) {
     // On the day when the clocks change, the middle of it tells better which zone it began in
-    const at = here - zone(here - zone(some[0].hour));
+    const local = (there) => there - zone(there - zone(some[0].hour));
+    const at = local(here);
     const minutes = some.reduce((n, h) => n + h.minutes, 0);
     let low, high, value;
     if (chart.range) {
@@ -51,7 +52,7 @@ export function points(hours, chart, width, zone = ahead) {
       const sum = some.filter((h) => h.minutes).reduce((n, h) => n + (chart.share ?? chart.count)(h), 0);
       value = chart.share ? Math.min(100, (100 * sum) / (minutes * 60)) : (sum * 60) / minutes;
     }
-    all.push({ at, low: low ?? value, high: high ?? value, value });
+    all.push({ at, until: local(here + width * 3600), low: low ?? value, high: high ?? value, value });
   }
   return all;
 }
@@ -80,13 +81,6 @@ export function written(value, n) {
 /// Once a year the clocks show the same hour twice.
 export const twice = (at) => [-3600, 3600].some((s) => new Date((at + s) * 1000).getHours() === new Date(at * 1000).getHours());
 
-/// When a part of a day ends, by the clocks here. Once a year it has an hour less, and once one more.
-export function end(at, width) {
-  const then = new Date(at * 1000);
-  then.setHours(then.getHours() + width);
-  return then;
-}
-
 /// Parts without a gap in between.
 export function parts(all, width) {
   const lines = [];
@@ -110,7 +104,7 @@ if (typeof document !== "undefined") {
   const make = (tag, text, more = {}) => Object.assign(document.createElement(tag), { textContent: text, ...more });
   const number = written;
   const when = (at, width) => new Date(at * 1000).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", ...(width < 24 ? { hour: "2-digit", minute: "2-digit", ...(twice(at) ? { timeZoneName: "shortOffset" } : {}) } : {}) });
-  const span = (at, width) => when(at, width) + (width > 1 && width < 24 ? ` to ${end(at, width).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "");
+  const span = (p, width) => when(p.at, width) + (width > 1 && width < 24 ? ` to ${new Date(p.until * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "");
   const told = (p, c) => (p.low !== p.high ? `${number(p.low, c.digits)} to ${number(p.high, c.digits)}` : number(p.value, c.digits)) + (c.unit ? ` ${c.unit}` : "");
   const [W, H, L, R, T, B] = [440, 170, 46, 8, 8, 24];
 
@@ -159,7 +153,7 @@ if (typeof document !== "undefined") {
       here.setAttribute("cx", middle(p));
       here.setAttribute("cy", y(p.value));
       picture.append(cross, here);
-      tip.replaceChildren(make("b", told(p, chart)), span(p.at, width));
+      tip.replaceChildren(make("b", told(p, chart)), span(p, width));
       tip.hidden = false;
       const left = (middle(p) / W) * picture.clientWidth;
       const right = left > picture.clientWidth / 2;
@@ -199,7 +193,7 @@ if (typeof document !== "undefined") {
     head.append(make("th", "Time"), ...columns.map(([c]) => make("th", c.title + (c.unit ? `, ${c.unit}` : ""))));
     const rows = [...new Set(columns.flatMap(([, m]) => [...m.keys()]))].sort((a, b) => b - a).map((at) => {
       const row = make("tr", "");
-      row.append(make("th", span(at, width)), ...columns.map(([c, m]) => make("td", m.has(at) ? told(m.get(at), { ...c, unit: "" }) : "")));
+      row.append(make("th", span(columns.find(([, m]) => m.has(at))[1].get(at), width)), ...columns.map(([c, m]) => make("td", m.has(at) ? told(m.get(at), { ...c, unit: "" }) : "")));
       return row;
     });
     $("#table table").replaceChildren(head, ...rows);
@@ -243,8 +237,8 @@ if (typeof document !== "undefined") {
       li.append(make("b", value), make("span", text));
       return li;
     }));
-    // The hour that is still running comes later
-    const to = Math.floor(Date.now() / 3600_000) * 3600;
+    // By the site's clock, because this one can be wrong
+    const to = found.until;
     // One year of which there are two weeks would be a line at the edge
     const from = Math.max(to - days * 86400, hours[0].hour - 3600);
     const real = Math.max(1, Math.min(days, (to - from) / 86400));

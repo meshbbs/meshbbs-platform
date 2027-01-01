@@ -76,6 +76,7 @@ async function collect(request, env, what, now) {
   }[what];
   const result = await act();
   if (result === undefined) return say("This app isn't known here any more", 401);
+  if (result === false) return say("That page is gone", 410);
   return result === null ? say("Not for this", 400) : json(result);
 }
 

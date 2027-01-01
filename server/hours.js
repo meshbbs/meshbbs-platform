@@ -3,9 +3,9 @@
 //
 //   POST /api/hours/code   {key}                          -> {code}         to be signed by the repeater
 //   POST /api/hours/join   {key, name, code, signature}   -> {page, token}
-//   POST /api/hours/add    {size, records}, with the token -> {hours, records}  the app deletes only after this
+//   POST /api/hours/add    {page, size, records}, with the token -> {hours, records}  the app deletes only after this
 //   POST /api/hours/leave  {all}, with the token          -> {}
-//   GET  /api/hours/<page>?days=30                        -> {name, hours}
+//   GET  /api/hours/<page>?days=30                        -> {name, until, hours}
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { hash } from "./report.js";
@@ -62,7 +62,7 @@ export async function join(db, body, now) {
       .bind(random(10), body.key, name, now),
     db.prepare("INSERT INTO keepers (token, station, created) SELECT ?1, id, ?3 FROM stations WHERE key = ?2").bind(await hash(token), body.key, now),
     // An app that was deleted never says so. The newest 20 are enough for all admins
-    db.prepare("DELETE FROM keepers WHERE station = (SELECT id FROM stations WHERE key = ?1) AND token NOT IN (SELECT token FROM keepers WHERE station = (SELECT id FROM stations WHERE key = ?1) ORDER BY created DESC LIMIT 20)").bind(body.key),
+    db.prepare("DELETE FROM keepers WHERE station = (SELECT id FROM stations WHERE key = ?1) AND token NOT IN (SELECT token FROM keepers WHERE station = (SELECT id FROM stations WHERE key = ?1) ORDER BY token = ?2 DESC, created DESC LIMIT 20)").bind(body.key, await hash(token)),
   ]);
   return { page: results[0].id, token };
 }
@@ -72,10 +72,11 @@ async function station(db, token) {
   return (await one(db, db.prepare("SELECT station FROM keepers WHERE token = ?1").bind(await hash(token))))?.station ?? null;
 }
 
-/// Undefined without the right token, and null for anything that isn't what a repeater writes.
+/// Undefined without the right token, false if the page is gone, and null for anything that isn't what a
+/// repeater writes.
 export async function add(db, token, body, now) {
   const id = await station(db, token);
-  if (!id) return undefined;
+  if (!id) return isHex(body.page, 10) && !(await one(db, db.prepare("SELECT id FROM stations WHERE id = ?1").bind(body.page))) ? false : undefined;
   const { size, records } = body;
   if (!Number.isInteger(size) || size < SIZE || size > LARGEST_SIZE || typeof records !== "string") return null;
   let all;
@@ -164,10 +165,12 @@ export function read(record) {
 
 export async function show(db, page, days, now) {
   if (!isHex(page, 10)) return null;
-  const from = Math.floor(now / 3600) - EPOCH - Math.min(Math.max(Number(days) || 30, 1), 366) * 24;
+  // The hour that is still running comes when it's over
+  const until = Math.floor(now / 3600) - EPOCH;
+  const from = until - Math.min(Math.max(Number(days) || 30, 1), 366) * 24;
   const [{ results: known }, { results: hours }] = await db.batch([
     db.prepare("SELECT name FROM stations WHERE id = ?1").bind(page),
-    db.prepare("SELECT record FROM station_hours WHERE station = ?1 AND hour >= ?2 ORDER BY hour").bind(page, from),
+    db.prepare("SELECT record FROM station_hours WHERE station = ?1 AND hour >= ?2 AND hour < ?3 ORDER BY hour").bind(page, from, until),
   ]);
-  return known.length ? { name: known[0].name, hours: hours.map((h) => read(h.record)) } : null;
+  return known.length ? { name: known[0].name, until: (until + EPOCH) * 3600, hours: hours.map((h) => read(h.record)) } : null;
 }

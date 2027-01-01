@@ -1,7 +1,7 @@
 // What the page draws from the hours.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CHARTS, digits, end, parts, points as grouped, step, ticks, twice, written } from "../public/hours.js";
+import { CHARTS, digits, parts, points as grouped, step, ticks, twice, written } from "../public/hours.js";
 
 const hour = (n, more = {}) => ({ hour: n * 3600, minutes: 60, restarts: 0, battery: [4000, 4100], chip: [-3, 12], noise: -105, air: [36, 720], received: [300, 7], sent: [200, 10], errors: 0, duplicates: 0, neighbours: 4, repeaters: 11, clients: 23, adverts: 5, channel: 6, private: 2, posts: 0, ...more });
 const points = (hours, chart, width, zone = () => 0) => grouped(hours, chart, width, zone);
@@ -9,7 +9,7 @@ const chart = (id) => CHARTS.find((c) => c.id === id);
 
 test("one point for each hour, and what isn't known isn't there", () => {
   const all = [hour(480), hour(481, { battery: [null, null] }), hour(482)];
-  assert.deepEqual(points(all, chart("battery"), 1), [{ at: 480 * 3600, low: 4, high: 4.1, value: 4.05 }, { at: 482 * 3600, low: 4, high: 4.1, value: 4.05 }]);
+  assert.deepEqual(points(all, chart("battery"), 1), [{ at: 480 * 3600, until: 481 * 3600, low: 4, high: 4.1, value: 4.05 }, { at: 482 * 3600, until: 483 * 3600, low: 4, high: 4.1, value: 4.05 }]);
   assert.deepEqual(points(all, chart("sending"), 1).map((p) => p.value), [1, 1, 1]);
   assert.equal(parts(points(all, chart("battery"), 1), 1).length, 2);
   assert.equal(parts(points(all, chart("sending"), 1), 1).length, 1);
@@ -77,13 +77,21 @@ test("a little isn't nothing", () => {
   assert.deepEqual([written(0, 1), written(0.0417, 1), written(0.3, 0), written(0.6, 0), written(-3, 0), written(1234.5, 1)], ["0.0", "under 0.1", "under 1", "1", "-3", "1,234.5"]);
 });
 
-test("a part of a day ends when the next one begins", { skip: process.env.TZ !== "Europe/Warsaw" && "only with TZ=Europe/Warsaw" }, () => {
-  // The night of March 29 has an hour less, and the one of October 25 one more
-  for (const [day, hours] of [["2026-03-29T00:00:00+01:00", 5], ["2026-10-25T00:00:00+02:00", 7], ["2026-12-01T00:00:00+01:00", 6]]) {
-    const at = Date.parse(day) / 1000;
-    assert.equal((end(at, 6) / 1000 - at) / 3600, hours);
+test("a part of a day ends when the next one begins", () => {
+  // Warsaw has a night with an hour less and one with an hour more, and Santiago a day without midnight
+  for (const [day, change, before, after, hours] of [
+    [Date.UTC(2026, 2, 28, 23), Date.UTC(2026, 2, 29, 1), 1, 2, [5, 6, 6, 6]],
+    [Date.UTC(2026, 9, 24, 22), Date.UTC(2026, 9, 25, 1), 2, 1, [7, 6, 6, 6]],
+    [Date.UTC(2026, 8, 6, 4), Date.UTC(2026, 8, 6, 4), -4, -3, [5, 6, 6, 6]],
+  ]) {
+    const zone = (at) => 3600 * (at * 1000 < change ? before : after);
+    const all = points(Array.from({ length: hours.reduce((a, b) => a + b) }, (_, n) => hour(day / 3600_000 + n)), chart("clients"), 6, zone);
+    assert.deepEqual(all.map((p) => (p.until - p.at) / 3600), hours);
+    for (let i = 1; i < all.length; i++) assert.equal(all[i].at, all[i - 1].until);
   }
-  // 02:00 comes twice in October
+});
+
+test("the same hour twice", { skip: process.env.TZ !== "Europe/Warsaw" && "only with TZ=Europe/Warsaw" }, () => {
   const night = Date.parse("2026-10-25T00:00:00+02:00") / 1000;
   assert.deepEqual([0, 1, 2, 3, 4].map((h) => twice(night + h * 3600)), [false, false, true, true, false]);
 });
