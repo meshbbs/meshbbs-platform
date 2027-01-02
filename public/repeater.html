@@ -9,6 +9,7 @@
 <link rel="preload" href="/font/sofia-head.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
+<script type="module" src="/copy.js"></script>
 </head>
 <body>
 <header class="top">
@@ -30,7 +31,7 @@
     <h1>A board on your repeater.</h1>
     <div class="lead">
       <p><b>The repeater is always on, stands in the best spot, and everybody around already reaches it.</b> MicroBBS adds a bulletin board to it. It keeps repeating as before, and there’s no second box on the roof.</p>
-      <p class="go"><a class="button" href="#uses">What it’s good for</a> <a href="#radios">Does it run on mine?</a></p>
+      <p class="go"><a class="button" href="#uses">What it’s good for</a> <a href="#radios">Does it run on mine?</a> <a href="#install">Install it</a></p>
     </div>
   </div>
 </section>
@@ -102,6 +103,64 @@
       </tbody>
     </table>
     <p class="note">You run the board from the MeshCore app, with a password of its own. New people can write once you’ve let them in, and the board never sends for more than 3 minutes an hour.</p>
+  </div>
+</section>
+
+<section class="install-guide" id="install">
+  <div>
+    <h2>Install it on a SenseCAP P1 Pro</h2>
+    <p class="intro">The first time you need a USB cable and a table. After that the repeater can stay on the roof, and updates reach it over Bluetooth. We did it this way with our own P1 Pro.</p>
+    <div class="install-ways">
+      <div id="usb">
+        <h3>The first time, by USB</h3>
+        <ol class="steps">
+          <li><b>Screw on the antenna,</b> then connect the P1 Pro to your computer. Without an antenna the radio can break.</li>
+          <li><b>Download two files,</b> and only for a SenseCAP Solar Node P1 Pro. Files for another radio can leave it unable to start.
+            <ul>
+              <li><code>meshbbs-p1-pro.uf2</code> from <a href="https://github.com/meshbbs/meshbbs-firmware/releases">our releases</a>: the repeater with the board</li>
+              <li><code>update-sensecap_solar_p1_bootloader-0.9.2-OTAFIX2.2-BP1.3_nosd.uf2</code> from <a href="https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/tag/0.9.2-OTAFIX2.2-BP1.3">OTAFIX</a>: the small program that takes in updates. With this one, an update over Bluetooth that breaks off can be sent again</li>
+            </ul></li>
+          <li><b>Press RST twice, quickly.</b> A drive appears on your computer, like a USB stick.</li>
+          <li><b>Copy the OTAFIX file onto it.</b> The drive goes away and the repeater restarts.</li>
+          <li><b>Press RST twice again.</b> Now the drive is called <code>SENSECAP</code>. Copy <code>meshbbs-p1-pro.uf2</code> onto it, and it restarts with MeshBBS.</li>
+          <li><b>Set up the repeater.</b> In Chrome or Edge, open <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> and its console. Type this with your own password and name, and the radio settings your local network uses.
+<pre>password your-repeater-password
+set name Town Repeater
+set radio 869.618,62.5,8,8
+reboot</pre>If Meshtastic was on it before, type <code>erase</code> and <code>reboot</code> first. That deletes its old files.</li>
+          <li><b>Switch on the board.</b> It has a name and a password of its own.
+<pre>bbs password your-board-password
+bbs set name Town Board
+bbs status</pre>It answers <code>&gt; Town Board: on</code>.</li>
+          <li><b>Tell the radios around you.</b> This sends one announcement for the board.
+<pre>bbs advert</pre>Then open the board in your MeshCore app and log in with the board’s password. You’re in charge.</li>
+        </ol>
+      </div>
+      <div id="bluetooth">
+        <h3>Updates, over Bluetooth</h3>
+        <p>This takes about four minutes. Settings, regions and the board’s name stay. Your computer has to be close enough for Bluetooth, so try it from below <b>before</b> the repeater goes on the roof.</p>
+        <ol class="steps">
+          <li><b>Get the update program,</b> once. It’s <a href="https://github.com/recrof/nrf_dfu_py">nrf_dfu_py</a> by recrof, and it needs Python. On a Mac or Linux:
+<pre>git clone https://github.com/recrof/nrf_dfu_py
+cd nrf_dfu_py
+python3 -m venv env
+env/bin/pip install bleak</pre></li>
+          <li><b>Download</b> <code>meshbbs-p1-pro.zip</code> from <a href="https://github.com/meshbbs/meshbbs-firmware/releases">our releases</a>. Don’t unpack it.</li>
+          <li><b>Tell the repeater to wait for it.</b> In the MeshCore app, log in to the repeater as admin, open its command line and send:
+<pre>start ota</pre>It answers <code>OK - mac:</code> and an address.</li>
+          <li><b>Send the update.</b> If your Mac asks whether the terminal may use Bluetooth, allow it.
+<pre>env/bin/python dfu_cli.py ~/Downloads/meshbbs-p1-pro.zip SENSECAP_SOLAR_OTA</pre>At the end it says <code>DFU Complete.</code></li>
+          <li><b>Set the clock,</b> which the repeater forgets at every restart, and see that the board is back. In the app’s command line:
+<pre>clock sync
+ver
+bbs status</pre></li>
+        </ol>
+        <h4>If it breaks off</h4>
+        <p>Don’t press anything on the repeater. It keeps waiting, now under the name <code>SCAP_DFU</code>. Send the update again to that name:</p>
+<pre>env/bin/python dfu_cli.py ~/Downloads/meshbbs-p1-pro.zip SCAP_DFU</pre>
+        <p>We broke one off at 30% on purpose, and the next try went through. All our updates were sent from a Mac. From an iPhone, with Nordic’s update app, it didn’t work for us.</p>
+      </div>
+    </div>
   </div>
 </section>
 

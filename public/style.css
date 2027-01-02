@@ -334,6 +334,13 @@ main > .own { background: var(--mist); }
 .radios .chips-table th:first-child { width: 38%; }
 .radios .note { margin: 1.5rem 0 0; }
 main > .others { background: var(--yellow); }
+.install-guide .intro { max-width: 62ch; }
+.install-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem var(--gap); margin-top: 2.5rem; }
+.install-ways > div { border-top: 2px solid #000; padding-top: 1.25rem; }
+.install-ways h3 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.1; margin-bottom: 0.8rem; }
+.install-ways h4 { font-size: 1.375rem; margin: 2rem 0 0.5rem; }
+.install-ways .steps ul { padding-left: 1.2rem; margin: 0.5rem 0 0; }
+.install-ways .steps ul li { margin-bottom: 0.5rem; }
 .others ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .others a:hover { background: none; text-decoration-thickness: 0.18em; }
 
@@ -364,6 +371,7 @@ pre { background: #000; color: #fff; padding: 1rem 1.2rem; border-radius: 0.3rem
 .page tbody td { padding-block: 0.45rem; }
 
 @media (max-width: 62rem) {
+  .install-ways { grid-template-columns: minmax(0, 1fr); }
   .places ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ways { grid-template-columns: 14.5rem minmax(0, 1fr); gap: 1rem; }
   .stage { grid-template: "guide guide" auto "phone air" minmax(0, 1fr) "phone controls" auto / minmax(0, 21rem) minmax(0, 1fr); }
